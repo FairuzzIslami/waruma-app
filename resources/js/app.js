@@ -1,5 +1,15 @@
 import './bootstrap';
 
+// Dynamic Import: Chart.js hanya diunduh saat canvas laporan laba ada di halaman
+function loadWarumaCharts() {
+    if (document.getElementById('warumaCategoryProfitChart')) {
+        import('./charts/laporan-laba.js');
+    }
+}
+
+document.addEventListener('DOMContentLoaded', loadWarumaCharts);
+document.addEventListener('livewire:navigated', loadWarumaCharts);
+
 document.addEventListener('DOMContentLoaded', () => {
     // 1. Toggle Hamburger Menu
     const btn = document.getElementById('hamburger-btn');
@@ -47,7 +57,6 @@ document.addEventListener('keydown', (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
 
-        // Cari elemen input yang memiliki atribut data-search-input atau ID inputCari
         const searchInput = document.querySelector('[data-search-input]') || document.getElementById('inputCari');
 
         if (searchInput) {

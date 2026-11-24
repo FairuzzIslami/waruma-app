@@ -7,7 +7,6 @@
 
       <!-- JUDUL HALAMAN -->
       <header class="kartu p-4 sm:p-5">
-        <p class="text-[10px] sm:text-xs font-extrabold text-gray-500 tracking-wider uppercase font-headline">WARUNG IBU ANI / LAPORAN FINANSIAL UC-005</p>
         <h1 class="text-xl sm:text-2xl md:text-3xl font-black tracking-tight mt-0.5 text-secondary font-headline">LABA RUGI & HPP PENJUALAN</h1>
         <p class="text-xs sm:text-sm text-gray-600 mt-1 font-semibold">Pantau margin keuntungan bersih, biaya operasional toko, dan omzet harian secara otomatis.</p>
       </header>
@@ -171,6 +170,40 @@
 
       </section>
 
+      <!-- GRAFIK KEUNTUNGAN PER KATEGORI -->
+      <section class="kartu p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b-2 border-secondary pb-3">
+          <div>
+            <h3 class="font-black text-xs sm:text-sm uppercase text-secondary font-headline tracking-wide">
+              KEUNTUNGAN PENJUALAN PER KATEGORI
+            </h3>
+            <p class="text-[11px] font-semibold text-gray-500 mt-0.5">
+              Perbandingan laba kotor (Harga Jual - HPP) berdasarkan kategori pada periode aktif.
+            </p>
+          </div>
+
+          @if(count($chartData['labels']) > 0)
+            <div class="self-start sm:self-center flex items-center gap-2 px-3 py-1 bg-[#FBF1CF] border-2 border-secondary rounded-xl text-[11px] font-black text-secondary shadow-[2px_2px_0px_#232323] font-headline">
+              <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+              <span>Tertinggi: {{ $chartData['labels'][0] }} (Rp {{ number_format($chartData['laba'][0] ?? 0, 0, ',', '.') }})</span>
+            </div>
+          @endif
+        </div>
+
+        <div class="relative h-[240px] sm:h-[270px] w-full pt-1 {{ count($chartData['labels']) === 0 ? 'hidden' : '' }}">
+          <div class="w-full h-full" wire:ignore>
+            <canvas id="warumaCategoryProfitChart" data-chart='@json($chartData)'></canvas>
+          </div>
+        </div>
+        
+        @if(count($chartData['labels']) === 0)
+          <div class="min-h-[240px] sm:min-h-[270px] flex flex-col items-center justify-center text-center p-6 border-2 border-dashed border-gray-300 rounded-xl bg-gray-50/60">
+            <p class="text-xs sm:text-sm font-black text-secondary font-headline">BELUM ADA DATA PENJUALAN KATEGORI</p>
+            <p class="text-[11px] font-semibold text-gray-500 mt-1">Tidak ditemukan transaksi pada rentang periode ini.</p>
+          </div>
+        @endif
+      </section>
+
       <!-- DUA KOLOM LAPORAN DETIL -->
       <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-start">
 
@@ -327,6 +360,5 @@
         </div>
 
       </section>
-
     </main>
 </div>

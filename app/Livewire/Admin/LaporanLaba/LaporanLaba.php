@@ -214,10 +214,53 @@ class LaporanLaba extends Component
         ];
     }
 
+    private function getCategoryChartData()
+    {
+        $isAllTime = $this->periode === 'semua';
+        $start = Carbon::parse($this->startDate)->startOfDay();
+        $end   = Carbon::parse($this->endDate)->endOfDay();
+
+        $rows = DetailTransaksi::query()
+            ->join('transaksi', 'detail_transaksi.transaksi_id', '=', 'transaksi.id')
+            ->leftJoin('barang', 'detail_transaksi.barang_id', '=', 'barang.id')
+            ->leftJoin('kategori', 'barang.kategori_id', '=', 'kategori.id')
+            ->when(!$isAllTime, function ($q) use ($start, $end) {
+                $q->whereBetween('transaksi.tanggal_transaksi', [$start, $end]);
+            })
+            ->select(
+                DB::raw("COALESCE(kategori.nama_kategori, 'Tanpa Kategori') as nama_kategori"),
+                DB::raw('SUM(detail_transaksi.subtotal) as total_omzet'),
+                DB::raw('SUM(detail_transaksi.subtotal - (COALESCE(detail_transaksi.harga_beli, 0) * detail_transaksi.jumlah)) as total_laba'),
+                DB::raw('SUM(detail_transaksi.jumlah) as total_qty')
+            )
+            ->groupBy('kategori.id', 'kategori.nama_kategori')
+            ->orderByDesc('total_laba') // Urutkan dari kategori paling untung
+            ->get();
+
+        // Hitung persentase margin tiap kategori (Laba / Omzet * 100)
+        $margins = $rows->map(function ($row) {
+            $omzet = (float) $row->total_omzet;
+            $laba  = (float) $row->total_laba;
+            return $omzet > 0 ? round(($laba / $omzet) * 100, 1) : 0;
+        })->toArray();
+
+        return [
+            'labels'  => $rows->pluck('nama_kategori')->toArray(),
+            'laba'    => $rows->pluck('total_laba')->map(fn($v) => (int) $v)->toArray(),
+            'omzet'   => $rows->pluck('total_omzet')->map(fn($v) => (int) $v)->toArray(),
+            'qty'     => $rows->pluck('total_qty')->map(fn($v) => (int) $v)->toArray(),
+            'margins' => $margins,
+        ];
+    }
+
     public function render()
     {
-        $summary = $this->getFinancialSummary();
+        $summary   = $this->getFinancialSummary();
+        $chartData = $this->getCategoryChartData();
         $isAllTime = $this->periode === 'semua';
+
+        // Kirim data chart terbaru ke browser setiap kali filter berubah
+        $this->dispatch('update-category-chart', chartData: $chartData);
 
         $transaksiList = Transaksi::with(['detailTransaksi.barang'])
             ->when($this->searchStruk, function ($q) {
@@ -245,6 +288,7 @@ class LaporanLaba extends Component
 
         return view('livewire.admin.laporanLaba.index', [
             'summary'         => $summary,
+            'chartData'       => $chartData,
             'transaksiList'   => $transaksiList,
             'operasionalList' => $operasionalList,
         ]);
