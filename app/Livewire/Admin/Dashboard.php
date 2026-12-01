@@ -117,7 +117,7 @@ class Dashboard extends Component
             ->whereColumn('stok', '<=', 'min_stok')
             ->get();
 
-        // 3. TRANSAKSI HARI INI (EAGER LOADING TEPAT)
+        // 3. TRANSAKSI HARI INI 
         $transaksiHariIni = Transaksi::with(['detailTransaksi:id,transaksi_id,barang_id,jumlah', 'detailTransaksi.barang:id,nama_barang'])
             ->select('id', 'kode_transaksi', 'tanggal_transaksi', 'total_harga')
             ->whereBetween('tanggal_transaksi', [$todayStart, $todayEnd])

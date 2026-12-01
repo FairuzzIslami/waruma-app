@@ -7,6 +7,7 @@
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
 
     <title>{{ $title ?? 'WaruMa' }}</title>
+   <link rel="icon" type="image/svg+xml" href="{{ asset('assets/images/logoWaruma.svg') }}">
 
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">

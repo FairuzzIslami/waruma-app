@@ -54,7 +54,7 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="grid grid-cols-3 divide-x-2 divide-secondary text-center">
                 <div class="px-1 sm:px-2">
-                    <h3 class="text-xl sm:text-3xl font-extrabold font-headline text-secondary">22+</h3>
+                    <h3 class="text-xl sm:text-3xl font-extrabold font-headline text-secondary">{{ $totalProduk }}</h3>
                     <p class="text-[9px] sm:text-xs font-label font-bold text-slate-600 uppercase tracking-wider mt-1">
                         PRODUK SEMBAKO AKTIF</p>
                 </div>
@@ -262,15 +262,14 @@
                                 @endif
                             </div>
 
-                            <div class="w-full h-44 flex items-center justify-center p-2">
+                           <div class="w-full h-44 flex items-center justify-center p-2">
                                 <div class="w-full h-full border-2 border-secondary rounded-xl bg-white flex items-center justify-center p-0.5 shadow-[2px_2px_0px_0px_rgba(35,35,35,1)] overflow-hidden">
-                                    @if ($item->foto)
-                                        <img src="{{ asset('storage/' . $item->foto) }}" alt="{{ $item->nama_barang }}" loading="lazy" class="w-full h-full object-cover rounded-lg">
-                                    @else
-                                        <div class="w-full h-full bg-slate-100 flex items-center justify-center text-slate-400 text-xs font-headline font-bold">
-                                            No Image
-                                        </div>
-                                    @endif
+                                    <img
+                                        src="{{ $item->foto ? asset('storage/' . $item->foto) : asset('assets/barang/beras.jpe') }}"
+                                        alt="{{ $item->nama_barang }}"
+                                        loading="lazy"
+                                        class="w-full h-full object-cover rounded-lg"
+                                    >
                                 </div>
                             </div>
                         </div>

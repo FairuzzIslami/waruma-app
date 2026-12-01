@@ -154,6 +154,21 @@
                     </div>
                 </div>
 
+                <!-- TANGGAL KADALUARSA -->
+                <div>
+                    <label class="block text-[10px] font-extrabold text-secondary uppercase tracking-wider mb-1 font-headline">
+                        TANGGAL KADALUARSA <span class="text-gray-400 font-semibold normal-case">(Opsional)</span>
+                    </label>
+                    <input
+                        type="date"
+                        wire:model="tanggal_kadaluarsa"
+                        class="w-full px-3.5 py-2.5 text-xs bg-white border-2 @error('tanggal_kadaluarsa') border-red-600 text-red-600 @else border-secondary text-slate-700 @enderror rounded-2xl font-bold outline-none shadow-[3px_3px_0px_#232323] cursor-pointer"
+                    />
+                    @error('tanggal_kadaluarsa')
+                        <p class="text-[11px] font-extrabold text-red-600 mt-1 leading-tight">{{ $message }}</p>
+                    @enderror
+                </div>
+
             </div>
 
             <!-- FOOTER MODAL -->

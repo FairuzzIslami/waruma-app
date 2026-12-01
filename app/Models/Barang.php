@@ -18,6 +18,11 @@ class Barang extends Model
         'harga_jual',
         'stok',
         'min_stok',
+        'tanggal_kadaluarsa',
+    ];
+
+    protected $casts = [
+        'tanggal_kadaluarsa' => 'date',
     ];
 
     public function detailTransaksi(){

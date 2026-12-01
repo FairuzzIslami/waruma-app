@@ -133,7 +133,7 @@
             </div>
 
             <div class="overflow-x-auto">
-                <table class="w-full min-w-[980px] text-xs">
+                <table class="w-full min-w-[1080px] text-xs">
                     <thead>
                         <tr class="bg-gray-100 border-b-2 border-secondary text-[10px] font-extrabold tracking-wider text-secondary uppercase text-left font-headline">
                             <th class="p-3">#</th>
@@ -142,10 +142,11 @@
                             <th class="p-3">NAMA BARANG</th>
                             <th class="p-3">KATEGORI</th>
                             <th class="p-3">SATUAN</th>
-                            <th class="p-3 text-right">HPP MODAL</th>
+                            <th class="p-3 text-right">HARGA BELI</th>
                             <th class="p-3 text-right">HARGA JUAL</th>
                             <th class="p-3 text-center">STOK</th>
                             <th class="p-3 text-center">MIN</th>
+                            <th class="p-3 text-center">KADALUARSA</th>
                             <th class="p-3 text-center">STATUS</th>
                             <th class="p-3 text-center">AKSI</th>
                         </tr>
@@ -167,6 +168,20 @@
                                 <td class="p-3 text-right text-[11px] font-extrabold whitespace-nowrap text-secondary">Rp {{ number_format($item->harga_jual, 0, ',', '.') }}</td>
                                 <td class="p-3 text-center text-xs font-extrabold whitespace-nowrap">{{ $item->stok }}</td>
                                 <td class="p-3 text-center text-xs text-gray-500 font-semibold whitespace-nowrap">{{ $item->min_stok }}</td>
+                                <td class="p-3 text-center text-[11px] font-bold whitespace-nowrap">
+                                    @if($item->tanggal_kadaluarsa)
+                                        @php
+                                            $exp = \Carbon\Carbon::parse($item->tanggal_kadaluarsa);
+                                            $isExpired = $exp->isPast();
+                                            $isNearExpired = !$isExpired && $exp->diffInDays(now()) <= 30;
+                                        @endphp
+                                        <span class="px-2 py-0.5 rounded border-[1.5px] {{ $isExpired ? 'border-red-700 bg-red-100 text-red-700' : ($isNearExpired ? 'border-amber-700 bg-amber-100 text-amber-800' : 'border-secondary bg-gray-100 text-secondary') }}">
+                                            {{ $exp->format('d/m/Y') }}
+                                        </span>
+                                    @else
+                                        <span class="text-gray-400">-</span>
+                                    @endif
+                                </td>
                                 <td class="p-3 text-center whitespace-nowrap">
                                     @if($item->stok == 0)
                                         <span class="border-[1.5px] border-red-700 bg-red-100 text-red-700 text-[10px] font-bold px-3 py-0.5 rounded-full whitespace-nowrap inline-block">● Habis</span>
@@ -184,7 +199,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="12" class="p-6 text-center text-gray-500 font-bold">Tidak ada data barang ditemukan.</td>
+                                <td colspan="13" class="p-6 text-center text-gray-500 font-bold">Tidak ada data barang ditemukan.</td>
                             </tr>
                         @endforelse
                     </tbody>

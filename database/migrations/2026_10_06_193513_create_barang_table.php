@@ -31,6 +31,7 @@ return new class extends Migration
             $table->integer('harga_jual')->default(0);
             $table->integer('stok')->default(0);
             $table->integer('min_stok')->default(5);
+            $table->date('tanggal_kadaluarsa')->nullable();
             $table->timestamps();
         });
     }
