@@ -14,7 +14,7 @@
 
             <div class="sb-text overflow-hidden whitespace-nowrap">
                 <h1 class="font-black font-headline text-base leading-none text-secondary">WARU<span class="text-amber-500">MA</span></h1>
-                <p class="text-[9px] text-gray-500 font-bold font-body">Sistem Kasir Warung</p>
+                <p class="text-[9px] text-gray-500 font-bold font-body">Catatan &amp; Kasir Warung</p>
             </div>
         </div>
 
@@ -23,47 +23,90 @@
         <!-- NAVIGASI UTAMA -->
         <nav class="space-y-2">
 
-            <p class="text-[10px] font-extrabold uppercase text-gray-400 px-2 tracking-wider font-headline">Menu Utama</p>
+            <p class="text-[10px] font-extrabold uppercase text-gray-400 px-2 tracking-wider font-headline">Menu Warung</p>
 
-            {{-- 1. Dashboard --}}
+            {{-- 1. Ringkasan Warung (Dashboard) --}}
             <a href="{{ route('dashboard') }}"
                class="nav-link flex items-center gap-2.5 px-3 py-2.5 {{ request()->routeIs('dashboard') ? 'bg-primary font-black border-2 border-secondary shadow-[2px_2px_0px_0px_rgba(35,35,35,1)]' : 'font-bold text-gray-700 hover:bg-amber-50' }} rounded-xl text-xs font-headline transition-all">
-                <img src="{{ asset('assets/icons/balok.svg') }}" alt="Dashboard" class="w-4 h-4 object-contain shrink-0">
+                <img src="{{ asset('assets/icons/balok.svg') }}" alt="Ringkasan Warung" class="w-4 h-4 object-contain shrink-0">
                 <span class="sb-text whitespace-nowrap">Dashboard</span>
             </a>
 
-            {{-- 2. Kelola Stok & Produk (LINK KE BARANG.INDEX) --}}
-            <a href="{{ route('barang.index') }}"
-               class="nav-link flex items-center gap-2.5 px-3 py-2.5 {{ request()->routeIs('barang.*') ? 'bg-primary font-black border-2 border-secondary shadow-[2px_2px_0px_0px_rgba(35,35,35,1)]' : 'font-bold text-gray-700 hover:bg-amber-50' }} rounded-xl text-xs font-headline transition-all">
-                <img src="{{ asset('assets/icons/arsip.svg') }}" alt="Stok Barang" class="w-4 h-4 object-contain shrink-0">
-                <span class="sb-text whitespace-nowrap">Stok &amp; Katalog Barang</span>
-            </a>
+            {{-- 2. Dropdown Kelola Barang (Barang, Kategori, Satuan) --}}
+            @php
+                $isBarangMenuActive = request()->routeIs('barang.*') || request()->routeIs('kategori.*') || request()->routeIs('satuan.*');
+            @endphp
 
-            {{-- 3. Kasir / POS --}}
+            <div x-data="{ open: {{ $isBarangMenuActive ? 'true' : 'false' }} }" class="space-y-1.5">
+                <button type="button"
+                        @click="open = !open"
+                        class="w-full nav-link flex items-center justify-between px-3 py-2.5 {{ $isBarangMenuActive ? 'bg-primary font-black border-2 border-secondary shadow-[2px_2px_0px_0px_rgba(35,35,35,1)]' : 'font-bold text-gray-700 hover:bg-amber-50' }} rounded-xl text-xs font-headline transition-all cursor-pointer">
+
+                    <div class="flex items-center gap-2.5 overflow-hidden">
+                        <img src="{{ asset('assets/icons/arsip.svg') }}" alt="Kelola Barang" class="w-4 h-4 object-contain shrink-0">
+                        <span class="sb-text whitespace-nowrap">Data Barang</span>
+                    </div>
+
+                    <svg :class="{ 'rotate-180': open }" class="sb-text w-3.5 h-3.5 text-secondary transition-transform duration-200 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                    </svg>
+                </button>
+
+                {{-- Sub-Menu Dropdown --}}
+                <div x-show="open"
+                     x-transition:enter="transition ease-out duration-150"
+                     x-transition:enter-start="opacity-0 -translate-y-1"
+                     x-transition:enter-end="opacity-100 translate-y-0"
+                     class="sb-text pl-3 pr-1 space-y-1 border-l-2 border-secondary/30 ml-4">
+
+                    {{-- Sub 1: Daftar Barang --}}
+                    <a href="{{ route('barang.index') }}"
+                       class="flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-headline transition-all {{ request()->routeIs('barang.*') ? 'bg-amber-200/80 font-black text-secondary border border-secondary' : 'font-bold text-gray-600 hover:bg-amber-50 hover:text-secondary' }}">
+                        <span class="w-1.5 h-1.5 rounded-full {{ request()->routeIs('barang.*') ? 'bg-secondary' : 'bg-gray-400' }}"></span>
+                        <span>Daftar Barang</span>
+                    </a>
+
+                    {{-- Sub 2: Kategori Barang --}}
+                    <a href="{{ route('kategori.index') }}"
+                       class="flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-headline transition-all {{ request()->routeIs('kategori.*') ? 'bg-amber-200/80 font-black text-secondary border border-secondary' : 'font-bold text-gray-600 hover:bg-amber-50 hover:text-secondary' }}">
+                        <span class="w-1.5 h-1.5 rounded-full {{ request()->routeIs('kategori.*') ? 'bg-secondary' : 'bg-gray-400' }}"></span>
+                        <span>Kategori</span>
+                    </a>
+
+                    {{-- Sub 3: Satuan Barang --}}
+                    <a href="{{ route('satuan.index') }}"
+                       class="flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-headline transition-all {{ request()->routeIs('satuan.*') ? 'bg-amber-200/80 font-black text-secondary border border-secondary' : 'font-bold text-gray-600 hover:bg-amber-50 hover:text-secondary' }}">
+                        <span class="w-1.5 h-1.5 rounded-full {{ request()->routeIs('satuan.*') ? 'bg-secondary' : 'bg-gray-400' }}"></span>
+                        <span>Satuan</span>
+                    </a>
+                </div>
+            </div>
+
+            {{-- 3. Kasir (Jualan) --}}
             <a href="{{ Route::has('transaksi.index') ? route('transaksi.index') : '#' }}"
                class="nav-link flex items-center gap-2.5 px-3 py-2.5 {{ request()->routeIs('transaksi.*') ? 'bg-primary font-black border-2 border-secondary shadow-[2px_2px_0px_0px_rgba(35,35,35,1)]' : 'font-bold text-gray-700 hover:bg-amber-50' }} rounded-xl text-xs font-headline transition-all">
-                <img src="{{ asset('assets/icons/timbangan.svg') }}" alt="Kasir Penjualan" class="w-4 h-4 object-contain shrink-0">
-                <span class="sb-text whitespace-nowrap">Kasir Penjualan</span>
+                <img src="{{ asset('assets/icons/timbangan.svg') }}" alt="Kasir Jualan" class="w-4 h-4 object-contain shrink-0">
+                <span class="sb-text whitespace-nowrap">Transaksi</span>
             </a>
 
-            {{-- 4. Laporan Keuangan --}}
+            {{-- 4. Catatan Untung Rugi --}}
             <a href="{{ Route::has('laporan.laba.rugi') ? route('laporan.laba.rugi') : '#' }}"
                class="nav-link flex items-center gap-2.5 px-3 py-2.5 {{ request()->routeIs('laporan.*') ? 'bg-primary font-black border-2 border-secondary shadow-[2px_2px_0px_0px_rgba(35,35,35,1)]' : 'font-bold text-gray-700 hover:bg-amber-50' }} rounded-xl text-xs font-headline transition-all">
-                <img src="{{ asset('assets/icons/grafikNaikPenelusuran.svg') }}" alt="Laporan Keuangan" class="w-4 h-4 object-contain shrink-0">
-                <span class="sb-text whitespace-nowrap">Laporan Untung / Rugi</span>
+                <img src="{{ asset('assets/icons/grafikNaikPenelusuran.svg') }}" alt="Catatan Untung Rugi" class="w-4 h-4 object-contain shrink-0">
+                <span class="sb-text whitespace-nowrap">Laporan Keuangan</span>
             </a>
         </nav>
     </div>
 
     <!-- FOOTER SIDEBAR -->
     <div class="space-y-2 pt-3 border-t border-gray-100">
-        {{-- Katalog Publik Link --}}
+        {{-- Etalase Toko Publik --}}
         <a href="{{ route('katalog.publik') }}" target="_blank"
            class="flex items-center justify-between px-2.5 py-2 bg-amber-50/60 hover:bg-amber-100 rounded-xl font-extrabold border-2 border-secondary shadow-[2px_2px_0px_0px_rgba(35,35,35,1)] text-xs font-headline transition-all"
-           title="Lihat Toko Publik">
+           title="Lihat Tampilan Toko untuk Pembeli">
             <div class="flex items-center gap-2 overflow-hidden">
-                <img src="{{ asset('assets/icons/toko.svg') }}" alt="Katalog" class="w-4 h-4 object-contain shrink-0">
-                <span class="sb-text whitespace-nowrap text-secondary">Lihat Katalog Produk</span>
+                <img src="{{ asset('assets/icons/toko.svg') }}" alt="Etalase Toko" class="w-4 h-4 object-contain shrink-0">
+                <span class="sb-text whitespace-nowrap text-secondary">Lihat Etalase Toko</span>
             </div>
             <img src="{{ asset('assets/icons/external.svg') }}" alt="Link Luar" class="sb-text w-3.5 h-3.5 object-contain shrink-0">
         </a>
@@ -71,7 +114,7 @@
         {{-- Profil Owner --}}
         <a href="{{ route('profile') }}"
            class="flex items-center gap-2.5 p-1.5 bg-white hover:bg-amber-50 rounded-xl border-2 border-secondary shadow-[2px_2px_0px_0px_rgba(35,35,35,1)] transition-all overflow-hidden"
-           title="Profil Pemilik Warung">
+           title="Pengaturan Akun & Warung">
             @if (Auth::user() && Auth::user()->foto)
                 <img src="{{ asset('storage/' . Auth::user()->foto) }}" alt="Foto Profile" class="w-7 h-7 rounded-full border border-secondary object-cover shrink-0">
             @else

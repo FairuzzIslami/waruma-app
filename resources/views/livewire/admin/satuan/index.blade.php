@@ -1,0 +1,113 @@
+<div>
+    <div class="space-y-4 font-body">
+
+        <!-- HEADER HALAMAN -->
+        <header class="kartu p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white border-2 border-secondary rounded-2xl shadow-[4px_4px_0px_#232323]">
+            <div class="space-y-1">
+                <h1 class="text-lg sm:text-2xl font-bold flex items-center gap-2 font-headline text-secondary">
+                    <span class="inline-flex shrink-0">
+                        <img src="{{ asset('assets/images/logoWaruma.svg') }}" alt="Logo WARUMA" class="w-8 h-8 sm:w-10 sm:h-10 object-contain" />
+                    </span>
+                    Kelola Satuan Barang
+                </h1>
+                <p class="text-xs sm:text-sm text-gray-600">Atur unit takaran atau kemasan jual seperti Pcs, Kg, Dus, Renteng, atau Botol.</p>
+            </div>
+            <button wire:click="openModalTambah" class="btn-brutal rounded-xl bg-primary px-4 py-2.5 text-xs sm:text-sm font-black text-secondary inline-flex items-center justify-center gap-2 shrink-0 self-start sm:self-auto cursor-pointer border-2 border-secondary shadow-[2px_2px_0px_#232323] hover:translate-x-[-1px] hover:translate-y-[-1px] active:translate-x-[1px] active:translate-y-[1px] transition-all">
+                + Tambah Satuan Baru
+            </button>
+        </header>
+
+        <!-- KOMPONEN ALERT -->
+        <x-alert type="success" :timeout="4000" />
+
+        <!-- PENCARIAN -->
+        <section class="kartu p-3.5 bg-white border-2 border-secondary rounded-2xl shadow-[4px_4px_0px_#232323]">
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-2.5">
+                <label class="relative flex-1 w-full flex items-center gap-2 border-2 border-secondary rounded-xl px-3 bg-white cursor-text">
+                    <img src="{{ asset('assets/icons/search.svg') }}" alt="Cari" class="w-4 h-4 object-contain shrink-0" />
+                    <input type="text"
+                        id="inputCari"
+                        data-search-input
+                        wire:model.live.debounce.300ms="search"
+                        placeholder="Cari nama satuan..."
+                        class="w-full py-2.5 pr-16 text-xs bg-transparent border-none outline-none font-semibold text-secondary placeholder-gray-400" />
+                    <kbd class="hidden md:inline-flex items-center gap-0.5 absolute right-2.5 px-2 py-0.5 text-[10px] font-mono font-bold text-gray-500 bg-gray-100 border border-gray-300 rounded-md shadow-sm pointer-events-none">Ctrl + K</kbd>
+                </label>
+
+                <div class="text-xs font-bold text-gray-600 shrink-0 px-2">
+                    Total: <span class="font-black text-secondary">{{ $satuanList->total() }}</span> Satuan
+                </div>
+            </div>
+        </section>
+        
+        <!-- TABEL DATA -->
+        <section class="kartu bg-white border-2 border-secondary rounded-2xl shadow-[4px_4px_0px_#232323] overflow-hidden">
+            <!-- BAR ATAS TABEL (CHECKBOX & HAPUS BATCH) -->
+            <div class="flex items-center gap-3.5 p-3 bg-tertiary border-b-2 border-secondary text-xs">
+                <label class="flex items-center gap-2 cursor-pointer font-bold text-secondary">
+                    <input type="checkbox" wire:model.live="selectAll" class="w-4 h-4 accent-primary cursor-pointer" />
+                    <span>Pilih Semua Baris</span>
+                </label>
+                <span class="flex-1 text-gray-600 pl-3 border-l border-gray-300 font-semibold">{{ count($selectedSatuan) }} satuan dipilih</span>
+
+                <button type="button" wire:click="confirmDeleteBatch" class="border-2 border-red-600 rounded-lg text-red-600 bg-white px-3 py-1 text-xs font-bold shadow-[2px_2px_0px_#dc2626] hover:bg-red-50 inline-flex items-center gap-1.5 cursor-pointer active:translate-x-[1px] active:translate-y-[1px] transition-all">
+                    <img src="{{ asset('assets/icons/sampah.svg') }}" alt="Hapus" class="w-3.5 h-3.5 object-contain shrink-0" />
+                    Hapus
+                </button>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-xs">
+                    <thead>
+                        <tr class="bg-gray-100 border-b-2 border-secondary text-[10px] font-extrabold tracking-wider text-secondary uppercase text-left font-headline">
+                            <th class="p-3 w-10">#</th>
+                            <th class="p-3 w-14 text-center">NO</th>
+                            <th class="p-3">NAMA SATUAN</th>
+                            <th class="p-3 text-center w-44">JUMLAH PRODUK</th>
+                            <th class="p-3 text-center w-24">AKSI</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-200">
+                        @forelse($satuanList as $index => $item)
+                            <tr wire:key="satuan-{{ $item->id }}" class="hover:bg-amber-50/40 transition">
+                                <td class="p-3 whitespace-nowrap">
+                                    <input type="checkbox" wire:model.live="selectedSatuan" value="{{ $item->id }}" class="w-4 h-4 accent-primary cursor-pointer" />
+                                </td>
+                                <td class="p-3 text-center font-bold text-gray-500 whitespace-nowrap">
+                                    {{ $satuanList->firstItem() + $index }}
+                                </td>
+                                <td class="p-3 font-bold text-xs sm:text-sm whitespace-nowrap text-secondary uppercase">
+                                    {{ $item->nama_satuan }}
+                                </td>
+                                <td class="p-3 text-center whitespace-nowrap">
+                                    <span class="border-[1.5px] border-secondary rounded-full {{ $item->barang_count > 0 ? 'bg-amber-100 text-secondary' : 'bg-gray-100 text-gray-500' }} text-[10px] font-bold px-3 py-0.5 whitespace-nowrap inline-block">
+                                        {{ $item->barang_count }} Barang
+                                    </span>
+                                </td>
+                                <td class="p-3 text-center whitespace-nowrap">
+                                    <button type="button" wire:click="openModalEdit({{ $item->id }})" title="Edit Satuan" class="w-7 h-7 bg-white border-2 border-secondary rounded-md text-xs font-bold shadow-[1.5px_1.5px_0px_#232323] inline-flex items-center justify-center cursor-pointer whitespace-nowrap hover:bg-amber-50 active:translate-x-[1px] active:translate-y-[1px]">
+                                        <img src="{{ asset('assets/icons/pencil.svg') }}" alt="Edit" class="w-3.5 h-3.5 object-contain" />
+                                    </button>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="5" class="p-6 text-center text-gray-500 font-bold">Tidak ada data satuan ditemukan.</td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- FOOTER TABLE DENGAN PAGINATION COMPONENT -->
+            <div class="p-3.5 border-t-2 border-secondary bg-white">
+                {{ $satuanList->links('components.pagination') }}
+            </div>
+        </section>
+
+    </div>
+
+    <!-- KOMPONEN MODAL -->
+    @include('livewire.admin.satuan.modal-satuan')
+    @include('livewire.admin.satuan.modal-delete')
+</div>
