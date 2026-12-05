@@ -5,6 +5,7 @@ namespace App\Livewire\Admin\LaporanLaba;
 use App\Models\Transaksi;
 use App\Models\DetailTransaksi;
 use App\Models\Operasional;
+use App\Services\BarangKadaluarsaService;
 use Livewire\Component;
 use Livewire\WithPagination;
 use Livewire\Attributes\Layout;
@@ -234,10 +235,9 @@ class LaporanLaba extends Component
                 DB::raw('SUM(detail_transaksi.jumlah) as total_qty')
             )
             ->groupBy('kategori.id', 'kategori.nama_kategori')
-            ->orderByDesc('total_laba') // Urutkan dari kategori paling untung
+            ->orderByDesc('total_laba')
             ->get();
 
-        // Hitung persentase margin tiap kategori (Laba / Omzet * 100)
         $margins = $rows->map(function ($row) {
             $omzet = (float) $row->total_omzet;
             $laba  = (float) $row->total_laba;
@@ -253,13 +253,15 @@ class LaporanLaba extends Component
         ];
     }
 
-    public function render()
+    public function render(BarangKadaluarsaService $kadaluarsaService)
     {
+        // Sinkronisasi otomatis barang kadaluarsa ke beban operasional
+        $kadaluarsaService->prosesOtomatis();
+
         $summary   = $this->getFinancialSummary();
         $chartData = $this->getCategoryChartData();
         $isAllTime = $this->periode === 'semua';
 
-        // Kirim data chart terbaru ke browser setiap kali filter berubah
         $this->dispatch('update-category-chart', chartData: $chartData);
 
         $transaksiList = Transaksi::with(['detailTransaksi.barang'])

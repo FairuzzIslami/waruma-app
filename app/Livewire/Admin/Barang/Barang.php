@@ -11,6 +11,7 @@ use App\Models\Barang as BarangModel;
 use App\Models\Kategori;
 use App\Models\Satuan;
 use Illuminate\Support\Facades\Storage;
+use App\Services\BarangKadaluarsaService;
 use Carbon\Carbon;
 
 #[Layout('layouts.app')]
@@ -328,15 +329,20 @@ class Barang extends Component
     }
 
     // Menghitung ringkasan statistik kartu atas & mengirim seluruh data ke tampilan Blade
-    public function render()
+    public function render(BarangKadaluarsaService $kadaluarsaService)
     {
+        $jumlahKadaluarsa = $kadaluarsaService->prosesOtomatis();
+        if ($jumlahKadaluarsa > 0) {
+            $this->dispatch('notif-warning', message: "{$jumlahKadaluarsa} barang kadaluarsa otomatis di-nol-kan & dicatat ke beban operasional!");
+        }
+
         $statTotal   = BarangModel::count();
         $statAman    = BarangModel::whereColumn('stok', '>', 'min_stok')->count();
         $statRestock = BarangModel::whereColumn('stok', '<=', 'min_stok')->count();
-        $statHpp = BarangModel::selectRaw('SUM(harga_beli * stok) as total_hpp')->value('total_hpp') ?? 0;
+        $statHpp     = BarangModel::get()->sum(fn($barang) => $barang->harga_beli * $barang->stok);
 
         return view('livewire.admin.barang.index', [
-            'barangList'  => $this->getBarangQuery()->latest()->paginate(10),
+            'barangList'  => $this->getBarangQuery()->latest()->paginate(5),
             'kategoris'   => Kategori::all(),
             'satuans'     => Satuan::all(),
             'statTotal'   => $statTotal,

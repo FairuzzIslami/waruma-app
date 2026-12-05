@@ -194,7 +194,7 @@
                         </div>
                         <div class="p-2.5 space-y-2">
                             <p class="font-bold text-sm text-gray-500 line-through">Rp {{ number_format($barang->harga_jual, 0, ',', '.') }}</p>
-                            <button class="w-full border-2 border-hitam rounded-lg bg-white text-gray-400 py-1 text-[11px] font-bold cursor-not-allowed">🚫 Stok Habis</button>
+                            <button class="w-full border-2 border-hitam rounded-lg bg-white text-gray-400 py-1 text-[11px] font-bold cursor-not-allowed">Stok Habis</button>
                         </div>
                     </div>
                     @endif
@@ -279,11 +279,11 @@
             <div class="bg-gray-50 border-t-2 border-hitam p-3 space-y-3">
                 <div class="space-y-1 text-xs font-bold border-b border-gray-200 pb-2">
                     <div class="flex justify-between text-gray-600">
-                        <span>Subtotal Transaksi ({{ $this->totalItem }} items)</span>
+                        <span>Subtotal({{ $this->totalItem }} items)</span>
                         <span>Rp {{ number_format($this->totalHarga, 0, ',', '.') }}</span>
                     </div>
                     <div class="flex justify-between text-[11px] text-gray-400">
-                        <span>HPP Modal (Internal)</span>
+                        <span>HARGA MODAL TOTAL</span>
                         <span>Rp {{ number_format($this->totalHpp, 0, ',', '.') }}</span>
                     </div>
                 </div>
@@ -331,7 +331,7 @@
 
                     <div class="border-2 rounded-xl p-2.5 flex justify-between items-center transition-colors {{ $cleanBayar >= $this->totalHarga && $this->totalHarga > 0 ? 'border-hijau bg-hijau-muda text-hijau' : ($cleanBayar < $this->totalHarga && $cleanBayar > 0 ? 'border-merah bg-merah-muda text-merah' : 'border-hitam bg-white text-hitam') }}">
                         <div>
-                            <span class="block text-[9px] font-extrabold uppercase text-gray-500">KEMBALIAN KONSUMEN</span>
+                            <span class="block text-[9px] font-extrabold uppercase text-gray-500">KEMBALIAN</span>
                         </div>
                         <span class="font-black text-lg">Rp {{ number_format($this->kembali, 0, ',', '.') }}</span>
                     </div>

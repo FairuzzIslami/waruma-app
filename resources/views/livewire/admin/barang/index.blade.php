@@ -60,7 +60,7 @@
 
             <div class="kartu p-4 flex flex-col justify-between min-h-[110px] bg-white border-2 border-secondary rounded-2xl shadow-[4px_4px_0px_#232323]">
                 <div class="flex items-center justify-between">
-                    <span class="text-[10px] font-extrabold tracking-wider text-gray-500 uppercase font-headline">TOTAL NILAI HPP</span>
+                    <span class="text-[10px] font-extrabold tracking-wider text-gray-500 uppercase font-headline">TOTAL HARGA POKOK PENJUALAN</span>
                     <div class="w-7 h-7 shrink-0 flex items-center justify-center">
                         <img src="{{ asset('assets/icons/dompet2.svg') }}" alt="Nilai HPP" class="w-full h-full object-contain" />
                     </div>

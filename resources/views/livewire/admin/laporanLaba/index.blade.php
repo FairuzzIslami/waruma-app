@@ -195,7 +195,7 @@
             <canvas id="warumaCategoryProfitChart" data-chart='@json($chartData)'></canvas>
           </div>
         </div>
-        
+
         @if(count($chartData['labels']) === 0)
           <div class="min-h-[240px] sm:min-h-[270px] flex flex-col items-center justify-center text-center p-6 border-2 border-dashed border-gray-300 rounded-xl bg-gray-50/60">
             <p class="text-xs sm:text-sm font-black text-secondary font-headline">BELUM ADA DATA PENJUALAN KATEGORI</p>
@@ -216,7 +216,7 @@
             </div>
             <button wire:click="openModalTambah" class="px-2.5 py-1 bg-primary border-2 border-secondary rounded-lg text-xs font-extrabold text-secondary shadow-[2px_2px_0px_#232323] hover:translate-x-[-1px] hover:translate-y-[-1px] transition-all cursor-pointer font-headline">+ Catat Biaya</button>
           </div>
-          <p class="text-[11px] font-semibold text-gray-500 leading-snug">Pengeluaran harian penunjang operasional yang mengurangi laba kotor.</p>
+          <p class="text-[11px] font-semibold text-gray-500 leading-snug">Pengeluaran harian penunjang operasional & kerugian barang kadaluarsa yang mengurangi laba kotor.</p>
 
           <x-alert />
 
