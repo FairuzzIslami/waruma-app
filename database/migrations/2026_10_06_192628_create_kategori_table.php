@@ -11,9 +11,12 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('kategori', function (Blueprint $table) {
-            $table->id();
-            $table->string('nama_kategori',100);
+        Schema::create('kategori', function (Blueprint $table) {$table->id();
+            $table->string('nama_kategori', 100);
+            $table->foreignId('parent_id')
+                  ->nullable()
+                  ->constrained('kategori')
+                  ->restrictOnDelete();
             $table->timestamp('created_at')->useCurrent();
         });
     }

@@ -15,16 +15,41 @@
         <!-- FORM BODY -->
         <form wire:submit.prevent="saveKategori" class="flex flex-col min-h-0 flex-1">
             <div class="p-4 sm:p-5 space-y-4 overflow-y-auto flex-1 custom-scrollbar">
+
+                <!-- INPUT NAMA KATEGORI -->
                 <div>
                     <label class="block text-[10px] font-extrabold text-secondary uppercase tracking-wider mb-1 font-headline">NAMA KATEGORI</label>
                     <input type="text"
                            wire:model="nama_kategori"
-                           placeholder="Contoh: Sembako, Minuman Dingin, Snack..."
+                           placeholder="Contoh: Alat Mandi, Sampo, Sabun..."
                            class="w-full p-2.5 text-xs bg-white border-2 @error('nama_kategori') border-red-600 text-red-600 @else border-secondary text-secondary @enderror rounded-2xl font-bold outline-none shadow-[3px_3px_0px_#232323] focus:bg-amber-50/50" />
                     @error('nama_kategori')
                         <p class="text-[11px] font-extrabold text-red-600 mt-1.5 leading-tight">{{ $message }}</p>
                     @enderror
                 </div>
+
+                <!-- DROPDOWN KATEGORI INDUK (HANYA INDUK) -->
+                <div>
+                    <label class="block text-[10px] font-extrabold text-secondary uppercase tracking-wider mb-1 font-headline">
+                        KATEGORI INDUK <span class="text-gray-400 font-normal">(OPSIONAL)</span>
+                    </label>
+                    <select wire:model="parent_id"
+                            class="w-full p-2.5 text-xs bg-white border-2 @error('parent_id') border-red-600 text-red-600 @else border-secondary text-secondary @enderror rounded-2xl font-bold outline-none shadow-[3px_3px_0px_#232323] focus:bg-amber-50/50 cursor-pointer">
+                        <option value="">-- Jadikan Kategori Utama (Induk) --</option>
+                        @foreach($parentOptions as $parent)
+                            <option value="{{ $parent->id }}">
+                                {{ $parent->nama_kategori }}
+                            </option>
+                        @endforeach
+                    </select>
+                    <p class="text-[10px] text-gray-500 font-semibold mt-1">
+                        Biarkan kosong jika ingin membuat kategori utama.
+                    </p>
+                    @error('parent_id')
+                        <p class="text-[11px] font-extrabold text-red-600 mt-1 leading-tight">{{ $message }}</p>
+                    @enderror
+                </div>
+
             </div>
 
             <!-- FOOTER MODAL -->

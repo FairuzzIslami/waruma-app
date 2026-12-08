@@ -215,6 +215,7 @@ class LaporanLaba extends Component
         ];
     }
 
+    // Grafik keuntungan dikelompokkan berdasarkan Kategori Utama (Induk)
     private function getCategoryChartData()
     {
         $isAllTime = $this->periode === 'semua';
@@ -225,16 +226,18 @@ class LaporanLaba extends Component
             ->join('transaksi', 'detail_transaksi.transaksi_id', '=', 'transaksi.id')
             ->leftJoin('barang', 'detail_transaksi.barang_id', '=', 'barang.id')
             ->leftJoin('kategori', 'barang.kategori_id', '=', 'kategori.id')
+            ->leftJoin('kategori as induk', 'kategori.parent_id', '=', 'induk.id')
             ->when(!$isAllTime, function ($q) use ($start, $end) {
                 $q->whereBetween('transaksi.tanggal_transaksi', [$start, $end]);
             })
             ->select(
-                DB::raw("COALESCE(kategori.nama_kategori, 'Tanpa Kategori') as nama_kategori"),
+                DB::raw("COALESCE(induk.id, kategori.id) as kategori_utama_id"),
+                DB::raw("COALESCE(induk.nama_kategori, kategori.nama_kategori, 'Tanpa Kategori') as nama_kategori"),
                 DB::raw('SUM(detail_transaksi.subtotal) as total_omzet'),
                 DB::raw('SUM(detail_transaksi.subtotal - (COALESCE(detail_transaksi.harga_beli, 0) * detail_transaksi.jumlah)) as total_laba'),
                 DB::raw('SUM(detail_transaksi.jumlah) as total_qty')
             )
-            ->groupBy('kategori.id', 'kategori.nama_kategori')
+            ->groupBy('kategori_utama_id', 'nama_kategori')
             ->orderByDesc('total_laba')
             ->get();
 

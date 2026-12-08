@@ -43,7 +43,7 @@
 
   <!-- STICKY SEARCH & CHIP FILTER KATEGORI -->
   <div class="sticky top-0 z-30 py-3.5 bg-[#faf9f6] border-b-2 border-hitam">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 space-y-3">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 space-y-2.5">
 
       <!-- INPUT SEARCH -->
       <div class="relative flex items-center bg-white border-3 border-hitam rounded-xl px-3.5 shadow-[4px_4px_0px_#1a1a1a]">
@@ -62,7 +62,7 @@
         @endif
       </div>
 
-      <!-- CHIP SCROLL KATEGORI -->
+      <!-- BARIS 1: CHIP SCROLL KATEGORI UTAMA (INDUK) -->
       <div class="flex items-center gap-2">
         <div id="chips" class="chip-scroll flex-1 flex items-center gap-2 overflow-x-auto py-1">
 
@@ -74,13 +74,13 @@
             <i class="not-italic text-gray-500 font-bold text-[10px]">{{ $totalSemuaBarang }}</i>
           </button>
 
-          <!-- LIST DARI DATABASE -->
+          <!-- LIST KATEGORI INDUK DARI DATABASE -->
           @foreach($kategoris as $cat)
             <button
               wire:click="setKategori({{ $cat->id }})"
               class="chip shrink-0 border-2 border-hitam rounded-full px-3 py-1 text-xs font-poppins font-semibold cursor-pointer flex items-center gap-2 transition-all {{ $kategoriAktif == $cat->id ? 'bg-kuning shadow-[2px_2px_0px_#1a1a1a] font-bold' : 'bg-white' }}">
               <span>{{ $cat->nama_kategori }}</span>
-              <i class="not-italic text-gray-500 font-bold text-[10px]">{{ $cat->barang_count }}</i>
+              <i class="not-italic text-gray-500 font-bold text-[10px]">{{ $cat->total_barang_induk }}</i>
             </button>
           @endforeach
 
@@ -91,6 +91,31 @@
           <button onclick="document.getElementById('chips').scrollBy({ left: 200, behavior: 'smooth' })" aria-label="Geser kanan" class="w-7 h-7 border-2 border-hitam rounded-lg bg-kuning text-xs font-bold btn-brutal flex items-center justify-center cursor-pointer">→</button>
         </div>
       </div>
+
+      <!-- BARIS 2: CHIP SUB-KATEGORI (MUNCUL SAAT INDUK DIPILIH) -->
+      @if($activeParentKategori && $activeParentKategori->children->isNotEmpty())
+        <div class="flex items-center gap-2 pt-2 border-t border-dashed border-gray-300 overflow-x-auto py-1 chip-scroll">
+          <span class="text-[10px] font-poppins font-extrabold text-cokelat shrink-0 uppercase tracking-wider flex items-center gap-1">
+            <span class="font-mono">↳</span> {{ $activeParentKategori->nama_kategori }}:
+          </span>
+
+          <button
+            wire:click="setSubKategori('semua')"
+            class="chip shrink-0 border-2 border-hitam rounded-full px-3 py-0.5 text-[11px] font-poppins font-semibold cursor-pointer flex items-center gap-1.5 transition-all {{ $subKategoriAktif === 'semua' ? 'bg-kuning shadow-[2px_2px_0px_#1a1a1a] font-bold' : 'bg-white' }}">
+            <span>Semua {{ $activeParentKategori->nama_kategori }}</span>
+            <i class="not-italic text-gray-500 font-bold text-[10px]">{{ $activeParentKategori->total_barang_induk }}</i>
+          </button>
+
+          @foreach($activeParentKategori->children as $sub)
+            <button
+              wire:click="setSubKategori({{ $sub->id }})"
+              class="chip shrink-0 border-2 border-hitam rounded-full px-3 py-0.5 text-[11px] font-poppins font-semibold cursor-pointer flex items-center gap-1.5 transition-all {{ $subKategoriAktif == $sub->id ? 'bg-kuning shadow-[2px_2px_0px_#1a1a1a] font-bold' : 'bg-white' }}">
+              <span>{{ $sub->nama_kategori }}</span>
+              <i class="not-italic text-gray-500 font-bold text-[10px]">{{ $sub->barang_count }}</i>
+            </button>
+          @endforeach
+        </div>
+      @endif
 
     </div>
   </div>

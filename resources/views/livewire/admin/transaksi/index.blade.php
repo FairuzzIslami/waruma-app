@@ -122,29 +122,51 @@
                 </label>
             </div>
 
-            <!-- CHIP KATEGORI DENGAN SCROLL PANAH -->
-            <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 pt-1">
-                <span class="text-[10px] font-extrabold text-gray-600 shrink-0 uppercase tracking-wider">KATEGORI:</span>
-                <div class="chip-scroll flex-1 flex gap-2 overflow-x-auto py-1" id="chip-wadah">
-                    <button wire:click="setKategori('semua')"
-                            class="chip-item shrink-0 border-[1.5px] border-hitam rounded-full text-[11px] font-bold px-3 py-1 cursor-pointer {{ $kategoriAktif === 'semua' ? 'bg-kuning shadow-[2px_2px_0px_#1a1a1a]' : 'bg-abu' }}">
-                        Semua
-                    </button>
-                    @foreach($kategoris as $kat)
-                    <button wire:click="setKategori({{ $kat->id }})"
-                            class="chip-item shrink-0 border-[1.5px] border-hitam rounded-full text-[11px] font-bold px-3 py-1 cursor-pointer {{ $kategoriAktif == $kat->id ? 'bg-kuning shadow-[2px_2px_0px_#1a1a1a]' : 'bg-abu' }}">
-                        {{ $kat->nama_kategori }}
-                    </button>
-                    @endforeach
+            <!-- CHIP KATEGORI 2 TINGKAT DENGAN SCROLL PANAH -->
+            <div class="space-y-2 pt-1">
+                <!-- BARIS 1: KATEGORI UTAMA (INDUK) -->
+                <div class="flex flex-wrap sm:flex-nowrap items-center gap-2">
+                    <span class="text-[10px] font-extrabold text-gray-600 shrink-0 uppercase tracking-wider">KATEGORI:</span>
+                    <div class="chip-scroll flex-1 flex gap-2 overflow-x-auto py-1" id="chip-wadah">
+                        <button wire:click="setKategori('semua')"
+                                class="chip-item shrink-0 border-[1.5px] border-hitam rounded-full text-[11px] font-bold px-3 py-1 cursor-pointer {{ $kategoriAktif === 'semua' ? 'bg-kuning shadow-[2px_2px_0px_#1a1a1a]' : 'bg-abu' }}">
+                            Semua
+                        </button>
+                        @foreach($kategoris as $kat)
+                            <button wire:click="setKategori({{ $kat->id }})"
+                                    class="chip-item shrink-0 border-[1.5px] border-hitam rounded-full text-[11px] font-bold px-3 py-1 cursor-pointer {{ $kategoriAktif == $kat->id ? 'bg-kuning shadow-[2px_2px_0px_#1a1a1a]' : 'bg-abu' }}">
+                                {{ $kat->nama_kategori }}
+                            </button>
+                        @endforeach
+                    </div>
+                    <div class="flex gap-1.5 shrink-0 ml-auto sm:ml-0">
+                        <button type="button" class="w-7 h-7 bg-white text-xs font-bold btn-brutal flex items-center justify-center cursor-pointer" onclick="document.getElementById('chip-wadah').scrollBy({ left: -200, behavior: 'smooth' })">
+                            <img src="{{ asset('assets/icons/panahKiri.svg') }}" alt="Ke Kiri" class="w-3.5 h-3.5 object-contain" />
+                        </button>
+                        <button type="button" class="w-7 h-7 bg-kuning text-xs font-bold btn-brutal flex items-center justify-center cursor-pointer" onclick="document.getElementById('chip-wadah').scrollBy({ left: 200, behavior: 'smooth' })">
+                            <img src="{{ asset('assets/icons/panahKanan.svg') }}" alt="Ke Kanan" class="w-3.5 h-3.5 object-contain" />
+                        </button>
+                    </div>
                 </div>
-                <div class="flex gap-1.5 shrink-0 ml-auto sm:ml-0">
-                    <button class="w-7 h-7 bg-white text-xs font-bold btn-brutal flex items-center justify-center cursor-pointer" onclick="document.getElementById('chip-wadah').scrollBy({ left: -200, behavior: 'smooth' })">
-                        <img src="{{ asset('assets/icons/panahKiri.svg') }}" alt="Ke Kiri" class="w-3.5 h-3.5 object-contain" />
-                    </button>
-                    <button class="w-7 h-7 bg-kuning text-xs font-bold btn-brutal flex items-center justify-center cursor-pointer" onclick="document.getElementById('chip-wadah').scrollBy({ left: 200, behavior: 'smooth' })">
-                        <img src="{{ asset('assets/icons/panahKanan.svg') }}" alt="Ke Kanan" class="w-3.5 h-3.5 object-contain" />
-                    </button>
-                </div>
+
+                <!-- BARIS 2: SUB-KATEGORI (MUNCUL SAAT INDUK DIPILIH) -->
+                @if($activeParentKategori && $activeParentKategori->children->isNotEmpty())
+                    <div class="flex items-center gap-2 pt-1.5 border-t border-dashed border-gray-300 overflow-x-auto py-1 chip-scroll">
+                        <span class="text-[10px] font-extrabold text-cokelat shrink-0 uppercase tracking-wider flex items-center gap-1">
+                            <span class="font-mono">↳</span> {{ $activeParentKategori->nama_kategori }}:
+                        </span>
+                        <button wire:click="setSubKategori('semua')"
+                                class="chip-item shrink-0 border-[1.5px] border-hitam rounded-full text-[10px] font-bold px-2.5 py-0.5 cursor-pointer {{ $subKategoriAktif === 'semua' ? 'bg-kuning shadow-[2px_2px_0px_#1a1a1a]' : 'bg-white' }}">
+                            Semua {{ $activeParentKategori->nama_kategori }}
+                        </button>
+                        @foreach($activeParentKategori->children as $sub)
+                            <button wire:click="setSubKategori({{ $sub->id }})"
+                                    class="chip-item shrink-0 border-[1.5px] border-hitam rounded-full text-[10px] font-bold px-2.5 py-0.5 cursor-pointer {{ $subKategoriAktif == $sub->id ? 'bg-kuning shadow-[2px_2px_0px_#1a1a1a]' : 'bg-white' }}">
+                                {{ $sub->nama_kategori }}
+                            </button>
+                        @endforeach
+                    </div>
+                @endif
             </div>
 
             <!-- GRID PRODUK KATALOG -->

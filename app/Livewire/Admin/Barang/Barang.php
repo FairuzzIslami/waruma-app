@@ -11,6 +11,7 @@ use App\Models\Barang as BarangModel;
 use App\Models\Kategori;
 use App\Models\Satuan;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use App\Services\BarangKadaluarsaService;
 use Carbon\Carbon;
 
@@ -25,6 +26,7 @@ class Barang extends Component
     // Filter & Search
     public $search = '';
     public $filterKategori = 'semua';
+    public $filterSubKategori = 'semua';
     public $filterStatus = 'semua';
 
     // Form Inputs
@@ -57,82 +59,83 @@ class Barang extends Component
     public $isEditMode = false;
 
     public function updatedSearch() { $this->resetPage(); }
-    public function updatedFilterKategori() { $this->resetPage(); }
     public function updatedFilterStatus() { $this->resetPage(); }
 
-    // Otomatis centang/lepas semua ID barang yang sedang tampil saat checkbox "Pilih Semua" diklik
+    // Saat chip kategori induk diklik, reset sub-kategori ke 'semua'
+    public function pilihKategoriInduk($id)
+    {
+        $this->filterKategori =$id;
+        $this->filterSubKategori = 'semua';$this->resetPage();
+    }
+
+    // Saat chip sub-kategori diklik
+    public function pilihSubKategori($id)
+    {
+        $this->filterSubKategori =$id;
+        $this->resetPage();
+    }
+
     public function updatedSelectAll($value)
     {
         if ($value) {
-            $this->selectedBarang = $this->getBarangQuery()->pluck('id')->map(fn($id) => (string) $id)->toArray();
+            $this->selectedBarang =$this->getBarangQuery()->pluck('id')->map(fn($id) => (string)$id)->toArray();
         } else {
             $this->selectedBarang = [];
         }
     }
 
-    // Membuat kode barang otomatis berurutan (BRG-001, BRG-002, dst.) dari ID terakhir
     public function generateKodeBarang()
     {
-        // 1. Ambil 1 data barang terakhir berdasarkan ID terbesar
         $lastBarang = BarangModel::orderBy('id', 'desc')->first();
 
-        // 2. Jika tabel barang masih kosong, mulai kode pertama dari BRG-001
         if (!$lastBarang) {
             return 'BRG-001';
         }
 
-        // 3. Ambil angkanya saja dari kode terakhir (misal "BRG-005" -> 5)
-        $number = (int) preg_replace('/[^0-9]/', '', $lastBarang->kode_barang);
+        $number = (int) preg_replace('/[^0-9]/', '',$lastBarang->kode_barang);
 
-        // 4. Tambah 1 dan format kembali jadi 3 digit dengan nol di depan (misal 6 -> "BRG-006")
         return 'BRG-' . str_pad($number + 1, 3, '0', STR_PAD_LEFT);
     }
 
-    // Menampilkan modal tambah barang
     public function openModalTambah()
     {
-        $this->resetForm();
-        $this->isEditMode = false;
-        $this->kode_barang = $this->generateKodeBarang();
-        $this->showModalForm = true;
+        $this->resetForm();$this->isEditMode = false;
+        $this->kode_barang = $this->generateKodeBarang();$this->showModalForm = true;
     }
 
-    // Mengambil data barang dari database & mengisinya ke form untuk modal Edit Barang
     public function openModalEdit($id)
     {
-        // Cari data barang di database berdasarkan ID yang diklik
-        $this->resetForm();
-        $this->isEditMode = true;
+        $this->resetForm();$this->isEditMode = true;
         $barang = BarangModel::findOrFail($id);
 
-        // Menampilkan data lama ketika klik edit
-        $this->barangId = $barang->id;
-        $this->kode_barang = $barang->kode_barang;
-        $this->nama_barang = $barang->nama_barang;
-        $this->kategori_id = $barang->kategori_id;
-        $this->satuan_id = $barang->satuan_id;
+        $this->barangId =$barang->id;
+        $this->kode_barang =$barang->kode_barang;
+        $this->nama_barang =$barang->nama_barang;
+        $this->kategori_id =$barang->kategori_id;
+        $this->satuan_id =$barang->satuan_id;
         $this->harga_beli = number_format($barang->harga_beli, 0, '', '.');
         $this->harga_jual = number_format($barang->harga_jual, 0, '', '.');
-        $this->stok = $barang->stok;
-        $this->min_stok = $barang->min_stok;
-        $this->tanggal_kadaluarsa = $barang->tanggal_kadaluarsa
+        $this->stok =$barang->stok;
+        $this->min_stok =$barang->min_stok;
+        $this->tanggal_kadaluarsa =$barang->tanggal_kadaluarsa
             ? Carbon::parse($barang->tanggal_kadaluarsa)->format('Y-m-d')
             : null;
-        $this->oldFoto = $barang->foto;
+        $this->oldFoto =$barang->foto;
 
-        // Munculkan popup modal edit ke layar
         $this->showModalForm = true;
     }
 
     public function saveBarang()
     {
-        $hargaBeli = (int) preg_replace('/[^0-9-]/', '', (string) $this->harga_beli);
-        $hargaJual = (int) preg_replace('/[^0-9-]/', '', (string) $this->harga_jual);
+        $hargaBeli = (int) preg_replace('/[^0-9-]/', '', (string)$this->harga_beli);
+        $hargaJual = (int) preg_replace('/[^0-9-]/', '', (string)$this->harga_jual);
 
-        // 1. Rules
         $rules = [
             'nama_barang'        => 'required|string|max:255',
-            'kategori_id'        => 'required|exists:kategori,id',
+            'kategori_id'        => [
+                'required',
+                Rule::exists('kategori', 'id')->whereNotNull('parent_id'),
+            ],
             'satuan_id'          => 'required|exists:satuan,id',
             'harga_beli'         => 'required',
             'harga_jual'         => 'required',
@@ -144,7 +147,8 @@ class Barang extends Component
 
         $messages = [
             'nama_barang.required'              => 'Nama barang wajib diisi.',
-            'kategori_id.required'              => 'Pilih kategori barang.',
+            'kategori_id.required'              => 'Pilih sub-kategori barang.',
+            'kategori_id.exists'                => 'Kategori yang dipilih harus berupa sub-kategori yang valid.',
             'satuan_id.required'                => 'Pilih satuan barang.',
             'harga_beli.required'               => 'Harga beli tidak boleh kosong.',
             'harga_jual.required'               => 'Harga jual tidak boleh kosong.',
@@ -158,37 +162,30 @@ class Barang extends Component
             'foto.max'                          => 'Ukuran foto maksimal 2MB.',
         ];
 
-        // validasi logika bisnis sekaligus
-        $this->withValidator(function ($validator) use ($hargaBeli, $hargaJual) {
-            $validator->after(function ($validator) use ($hargaBeli, $hargaJual) {
-                if ($this->harga_beli !== '' && $hargaBeli <= 0) {
-                    $validator->errors()->add('harga_beli', 'Harga beli harus lebih besar dari Rp 0.');
+        $this->withValidator(function ($validator) use ($hargaBeli,$hargaJual) {
+            $validator->after(function ($validator) use ($hargaBeli,$hargaJual) {
+                if ($this->harga_beli !== '' && $hargaBeli <= 0) {$validator->errors()->add('harga_beli', 'Harga beli harus lebih besar dari Rp 0.');
                 }
 
-                if ($this->harga_jual !== '' && $hargaJual <= 0) {
-                    $validator->errors()->add('harga_jual', 'Harga jual harus lebih besar dari Rp 0.');
+                if ($this->harga_jual !== '' && $hargaJual <= 0) {$validator->errors()->add('harga_jual', 'Harga jual harus lebih besar dari Rp 0.');
                 }
 
-                if ($hargaBeli > 0 && $hargaJual > 0 && $hargaJual <= $hargaBeli) {
-                    $validator->errors()->add('harga_jual', 'Harga jual harus lebih besar dari harga beli (modal)!');
+                if ($hargaBeli > 0 && $hargaJual > 0 &&$hargaJual <= $hargaBeli) {$validator->errors()->add('harga_jual', 'Harga jual harus lebih besar dari harga beli (modal)!');
                 }
 
-                if ((int) $this->stok >= 1 && (int) $this->min_stok >= 1 && (int) $this->stok < (int) $this->min_stok) {
-                    $validator->errors()->add('stok', 'Stok tidak boleh lebih kecil dari batas minimum stok!');
+                if ((int) $this->stok >= 1 && (int) $this->min_stok >= 1 && (int)$this->stok < (int) $this->min_stok) {$validator->errors()->add('stok', 'Stok tidak boleh lebih kecil dari batas minimum stok!');
                 }
             });
-        })->validate($rules, $messages);
+        })->validate($rules,$messages);
 
-        // 3. Upload foto baru & hapus foto lama jika edit
-        $fotoPath = $this->oldFoto;
+        $fotoPath =$this->oldFoto;
         if ($this->foto) {
             if ($this->oldFoto && Storage::disk('public')->exists($this->oldFoto)) {
                 Storage::disk('public')->delete($this->oldFoto);
             }
-            $fotoPath = $this->foto->store('barang', 'public');
+            $fotoPath =$this->foto->store('barang', 'public');
         }
 
-        // 4. Simpan ke database
         BarangModel::updateOrCreate(
             ['id' => $this->barangId],
             [
@@ -205,27 +202,23 @@ class Barang extends Component
             ]
         );
 
-        $msgText = $this->isEditMode ? 'Data barang berhasil diperbarui!' : 'Data barang berhasil disimpan!';
+        $msgText =$this->isEditMode ? 'Data barang berhasil diperbarui!' : 'Data barang berhasil disimpan!';
 
         $this->showModalForm = false;
         $this->resetForm();
-        $this->dispatch('notif-sukses', message: $msgText);
+        $this->dispatch('notif-sukses', message:$msgText);
     }
-    // Membuka modal tambah stok cepat
+
     public function openModalRestock($id)
     {
         $barang = BarangModel::findOrFail($id);
-        $this->restockBarangId = $barang->id;
-        $this->restockNama = $barang->nama_barang . ' (' . $barang->kode_barang . ')';
-        $this->jumlahRestock = null;
-        $this->resetValidation();
-        $this->showModalRestock = true;
+        $this->restockBarangId =$barang->id;
+        $this->restockNama =$barang->nama_barang . ' (' . $barang->kode_barang . ')';$this->jumlahRestock = null;
+        $this->resetValidation();$this->showModalRestock = true;
     }
 
-    // Menambahkan stok langsung ke database
     public function submitRestock()
     {
-        // Validasi/rules
         $this->validate(
             ['jumlahRestock' => 'required|numeric|integer|min:1'],
             [
@@ -235,120 +228,108 @@ class Barang extends Component
             ]
         );
 
-        // Cari data barang yang mau ditambah stoknya berdasarkan ID barang
         $barang = BarangModel::findOrFail($this->restockBarangId);
-        $barang->increment('stok', (int) $this->jumlahRestock);
+        $barang->increment('stok', (int)$this->jumlahRestock);
 
-        // Tutup popup modal restock dan kirim sinyal notifikasi sukses
         $this->showModalRestock = false;
         $this->dispatch('notif-sukses', message: 'Stok berhasil ditambahkan!');
     }
 
     public function confirmDeleteSingle($id)
     {
-        $this->selectedBarang = [(string)$id];
-        $this->showModalDelete = true;
+        $this->selectedBarang = [(string)$id];$this->showModalDelete = true;
     }
 
-    // Konfirmasi hapus banyak barang sekaligus yang dicentang
     public function confirmDeleteBatch()
     {
-        if (count($this->selectedBarang) === 0) {
-            $this->dispatch('notif-error', message: 'Pilih minimal satu barang yang ingin dihapus!');
+        if (count($this->selectedBarang) === 0) {$this->dispatch('notif-error', message: 'Pilih minimal satu barang yang ingin dihapus!');
             return;
         }
         $this->showModalDelete = true;
     }
 
-    // Menghapus data barang yang dipilih beserta file fotonya dari storage
     public function deleteSelected()
     {
-        // Menghapus gambar yang ada di data barang sesuai id
         if (count($this->selectedBarang) > 0) {
-            $items = BarangModel::whereIn('id', $this->selectedBarang)->get();
-            foreach ($items as $item) {
+            $items = BarangModel::whereIn('id',$this->selectedBarang)->get();
+            foreach ($items as$item) {
                 if ($item->foto && Storage::disk('public')->exists($item->foto)) {
                     Storage::disk('public')->delete($item->foto);
                 }
                 $item->delete();
             }
 
-            $this->selectedBarang = [];
-            $this->selectAll = false;
+            $this->selectedBarang = [];$this->selectAll = false;
             $this->dispatch('notif-sukses', message: 'Data barang berhasil dihapus!');
         }
 
         $this->showModalDelete = false;
     }
 
-    // Mengosongkan kembali semua input form & pesan error
     public function resetForm()
     {
-        $this->reset([
-            'barangId',
-            'foto',
-            'oldFoto',
-            'kode_barang',
-            'nama_barang',
-            'kategori_id',
-            'satuan_id',
-            'harga_beli',
-            'harga_jual',
-            'stok',
-            'min_stok',
-            'tanggal_kadaluarsa',
-        ]);
-        $this->resetValidation();
+        $this->reset([ 'barangId', 'foto', 'oldFoto', 'kode_barang', 'nama_barang', 'kategori_id', 'satuan_id', 'harga_beli', 'harga_jual', 'stok', 'min_stok', 'tanggal_kadaluarsa', ]);$this->resetValidation();
     }
 
-    // Menyaring daftar barang hanya jika search/filter sedang diisi
     private function getBarangQuery()
     {
         $query = BarangModel::with(['kategori', 'satuan']);
 
-        // 1. Jika ada pencarian (cari di nama_barang ATAU kode_barang sekaligus)
         if ($this->search) {
-            $query->whereAny(['nama_barang', 'kode_barang'], 'like', '%' . $this->search . '%');
+            $query->whereAny(['nama_barang', 'kode_barang'], 'like', '\%' .$this->search . '%');
         }
 
-        // 2. Jika filter kategori dipilih
+        // Logika Filter 2 Tingkat (Induk & Sub-Kategori)
         if ($this->filterKategori !== 'semua') {
-            $query->where('kategori_id', $this->filterKategori);
+            if ($this->filterSubKategori !== 'semua') {
+                // Jika sub-kategori spesifik dipilih
+                $query->where('kategori_id',$this->filterSubKategori);
+            } else {
+                // Jika "Semua [Nama Induk]" aktif, tampilkan semua barang di bawah induk tsb
+                $query->whereHas('kategori', function ($q) {
+                    $q->where('parent_id',$this->filterKategori)
+                      ->orWhere('id', $this->filterKategori);
+                });
+            }
         }
 
-        // 3. Jika filter status stok dipilih
-        if ($this->filterStatus === 'habis') {
-            $query->where('stok', 0);
-        } elseif ($this->filterStatus === 'menipis') {
-            $query->where('stok', '>', 0)->whereColumn('stok', '<=', 'min_stok');
-        } elseif ($this->filterStatus === 'tersedia') {
-            $query->whereColumn('stok', '>', 'min_stok');
+        if ($this->filterStatus === 'habis') {$query->where('stok', 0);
+        } elseif ($this->filterStatus === 'menipis') {$query->where('stok', '>', 0)->whereColumn('stok', '<=', 'min_stok');
+        } elseif ($this->filterStatus === 'tersedia') {$query->whereColumn('stok', '>', 'min_stok');
         }
 
         return $query;
     }
 
-    // Menghitung ringkasan statistik kartu atas & mengirim seluruh data ke tampilan Blade
     public function render(BarangKadaluarsaService $kadaluarsaService)
     {
-        $jumlahKadaluarsa = $kadaluarsaService->prosesOtomatis();
+        $jumlahKadaluarsa =$kadaluarsaService->prosesOtomatis();
         if ($jumlahKadaluarsa > 0) {
             $this->dispatch('notif-warning', message: "{$jumlahKadaluarsa} barang kadaluarsa otomatis di-nol-kan & dicatat ke beban operasional!");
         }
 
         $statTotal   = BarangModel::count();
-        $statAman    = BarangModel::whereColumn('stok', '>', 'min_stok')->count();
-        $statRestock = BarangModel::whereColumn('stok', '<=', 'min_stok')->count();
+        $statAman    = BarangModel::whereColumn('stok', '>', 'min_stok')->count();$statRestock = BarangModel::whereColumn('stok', '<=', 'min_stok')->count();
         $statHpp     = BarangModel::get()->sum(fn($barang) => $barang->harga_beli * $barang->stok);
 
+        $kategoris = Kategori::with(['children' => fn($q) =>$q->orderBy('nama_kategori')])
+            ->whereNull('parent_id')
+            ->orderBy('nama_kategori')
+            ->get();
+
+        // Cari objek kategori induk yang sedang aktif untuk menampilkan daftar anaknya
+        $activeParentKategori =$this->filterKategori !== 'semua'
+            ? $kategoris->firstWhere('id',$this->filterKategori)
+            : null;
+
         return view('livewire.admin.barang.index', [
-            'barangList'  => $this->getBarangQuery()->latest()->paginate(5),
-            'kategoris'   => Kategori::all(),
-            'satuans'     => Satuan::all(),
-            'statTotal'   => $statTotal,
-            'statAman'    => $statAman,
-            'statRestock' => $statRestock,
-            'statHpp'     => $statHpp,
+            'barangList'           => $this->getBarangQuery()->latest()->paginate(5), 'kategoris'            =>$kategoris,
+            'activeParentKategori' => $activeParentKategori,
+            'satuans'              => Satuan::all(),
+            'statTotal'            => $statTotal,
+            'statAman'             => $statAman,
+            'statRestock'          => $statRestock,
+            'statHpp'              => $statHpp,
         ]);
     }
 }

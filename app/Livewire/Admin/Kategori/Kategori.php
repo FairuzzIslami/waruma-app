@@ -30,10 +30,12 @@ class Kategori extends Component
     // Form Inputs
     public $kategoriId;
     public $nama_kategori;
+    public $parent_id = null;
 
     public function updatedSearch()
     {
-        $this->resetPage();$this->resetSelection();
+        $this->resetPage();
+        $this->resetSelection();
     }
 
     public function updatedPage()
@@ -44,7 +46,7 @@ class Kategori extends Component
     public function updatedSelectAll($value)
     {
         if ($value) {
-            $this->selectedKategori =$this->getQuery()
+            $this->selectedKategori = $this->getQuery()
                 ->paginate(10)
                 ->pluck('id')
                 ->map(fn($id) => (string)$id)
@@ -56,33 +58,37 @@ class Kategori extends Component
 
     public function updatedSelectedKategori()
     {
-        $currentIds =$this->getQuery()
+        $currentIds = $this->getQuery()
             ->paginate(10)
             ->pluck('id')
             ->map(fn($id) => (string)$id)
             ->toArray();
 
-        $this->selectAll = !empty($currentIds) && count(array_diff($currentIds,$this->selectedKategori)) === 0;
+        $this->selectAll = !empty($currentIds) && count(array_diff($currentIds, $this->selectedKategori)) === 0;
     }
 
     private function resetSelection()
     {
-        $this->selectedKategori = [];$this->selectAll = false;
+        $this->selectedKategori = [];
+        $this->selectAll = false;
     }
 
     public function openModalTambah()
     {
-        $this->resetFormKategori();$this->isEditMode = false;
+        $this->resetFormKategori();
+        $this->isEditMode = false;
         $this->showModalKategori = true;
     }
 
     public function openModalEdit($id)
     {
-        $this->resetFormKategori();$this->isEditMode = true;
+        $this->resetFormKategori();
+        $this->isEditMode = true;
 
         $item = KategoriModel::findOrFail($id);
-        $this->kategoriId    =$item->id;
-        $this->nama_kategori =$item->nama_kategori;
+        $this->kategoriId    = $item->id;
+        $this->nama_kategori = $item->nama_kategori;
+        $this->parent_id     = $item->parent_id;
 
         $this->showModalKategori = true;
     }
@@ -96,10 +102,30 @@ class Kategori extends Component
                 'max:100',
                 Rule::unique('kategori', 'nama_kategori')->ignore($this->kategoriId),
             ],
+            'parent_id' => [
+                'nullable',
+                // Pastikan parent_id yang dipilih adalah kategori induk (parent_id-nya null)
+                Rule::exists('kategori', 'id')->whereNull('parent_id'),
+                function ($attribute, $value, $fail) {
+                    if ($this->kategoriId && $value == $this->kategoriId) {
+                        $fail('Kategori tidak boleh menjadi induk bagi dirinya sendiri.');
+                        return;
+                    }
+
+                    // Cegah kategori induk yang sudah punya anak diubah jadi sub-kategori (agar tidak jadi 3 tingkat)
+                    if ($this->kategoriId && !empty($value)) {
+                        $punyaAnak = KategoriModel::where('parent_id', $this->kategoriId)->exists();
+                        if ($punyaAnak) {
+                            $fail('Kategori ini sudah memiliki sub-kategori sehingga tidak bisa dijadikan sub-kategori.');
+                        }
+                    }
+                },
+            ],
         ], [
             'nama_kategori.required' => 'Nama kategori wajib diisi.',
             'nama_kategori.unique'   => 'Nama kategori sudah terdaftar.',
             'nama_kategori.max'      => 'Nama kategori maksimal 100 karakter.',
+            'parent_id.exists'       => 'Kategori induk harus berasal dari kategori utama.',
         ]);
 
         $isEdit = !empty($this->kategoriId);
@@ -108,31 +134,32 @@ class Kategori extends Component
             ['id' => $this->kategoriId],
             [
                 'nama_kategori' => trim($this->nama_kategori),
+                'parent_id'     => $this->parent_id ?: null,
             ]
         );
 
         $this->showModalKategori = false;
         $this->resetFormKategori();
 
-        $pesan =$isEdit ? 'Kategori berhasil diperbarui!' : 'Kategori baru berhasil ditambahkan!';
-        $this->dispatch('notif-sukses', message:$pesan);
+        $pesan = $isEdit ? 'Kategori berhasil diperbarui!' : 'Kategori baru berhasil ditambahkan!';
+        $this->dispatch('notif-sukses', message: $pesan);
     }
 
     public function confirmDeleteBatch()
     {
-        if (empty($this->selectedKategori)) {$this->dispatch('notif-error', message: 'Pilih minimal satu kategori yang ingin dihapus!');
+        if (empty($this->selectedKategori)) {
+            $this->dispatch('notif-error', message: 'Pilih minimal satu kategori yang ingin dihapus!');
             return;
         }
 
-        // Cek apakah ada kategori yang masih dipakai oleh barang
-        $dipakai = KategoriModel::withCount('barang')
+        $bermasalah = KategoriModel::withCount(['barang', 'children'])
             ->whereIn('id', $this->selectedKategori)
-            ->having('barang_count', '>', 0)
-            ->get();
+            ->get()
+            ->filter(fn($item) => $item->barang_count > 0 || $item->children_count > 0);
 
-        if ($dipakai->isNotEmpty()) {
-            $namaList =$dipakai->pluck('nama_kategori')->implode(', ');
-            $this->dispatch('notif-error', message: "Kategori ({$namaList}) tidak bisa dihapus karena masih digunakan oleh produk!");
+        if ($bermasalah->isNotEmpty()) {
+            $namaList = $bermasalah->pluck('nama_kategori')->implode(', ');
+            $this->dispatch('notif-error', message: "Kategori ({$namaList}) tidak bisa dihapus karena masih digunakan oleh produk atau memiliki sub-kategori!");
             return;
         }
 
@@ -142,8 +169,9 @@ class Kategori extends Component
     public function deleteSelected()
     {
         if (!empty($this->selectedKategori)) {
-            $deletedCount = KategoriModel::whereIn('id',$this->selectedKategori)
+            $deletedCount = KategoriModel::whereIn('id', $this->selectedKategori)
                 ->doesntHave('barang')
+                ->doesntHave('children')
                 ->delete();
 
             $this->showModalDelete = false;
@@ -157,22 +185,33 @@ class Kategori extends Component
 
     public function resetFormKategori()
     {
-        $this->reset(['kategoriId', 'nama_kategori']);$this->resetValidation();
+        $this->reset(['kategoriId', 'nama_kategori', 'parent_id']);
+        $this->resetValidation();
     }
 
     private function getQuery()
     {
-        return KategoriModel::withCount('barang')
+        return KategoriModel::with('parent')
+            ->withCount('barang')
             ->when($this->search, function ($q) {
-                $q->where('nama_kategori', 'like', '\%' .$this->search . '%');
+                $q->where('nama_kategori', 'like', '%' . $this->search . '%');
             })
-            ->orderBy('id', 'desc');
+            ->orderByRaw('COALESCE(parent_id, id), parent_id IS NOT NULL, id ASC');
     }
 
     public function render()
     {
+        // Hanya ambil kategori induk saja (parent_id IS NULL)
+        $parentOptions = KategoriModel::whereNull('parent_id')
+            ->when($this->kategoriId, function ($q) {
+                $q->where('id', '!=', $this->kategoriId);
+            })
+            ->orderBy('nama_kategori')
+            ->get();
+
         return view('livewire.admin.kategori.index', [
-            'kategoriList' => $this->getQuery()->paginate(5),
+            'kategoriList'  => $this->getQuery()->paginate(10),
+            'parentOptions' => $parentOptions,
         ]);
     }
 }

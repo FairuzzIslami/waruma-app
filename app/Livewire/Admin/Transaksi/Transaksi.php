@@ -25,6 +25,7 @@ class Transaksi extends Component
     // Filter Katalog & Keranjang Belanja (Session/State sementara di sisi kasir)
     public $search = '';
     public $kategoriAktif = 'semua';
+    public $subKategoriAktif = 'semua';
     public $keranjang = [];
 
     // Input Pembayaran & Data Struk Setelah Transaksi Berhasil
@@ -44,10 +45,18 @@ class Transaksi extends Component
         $this->resetPage();
     }
 
-    // Mengubah filter kategori produk di katalog kasir dan reset ke halaman 1
+    // Mengubah filter kategori induk di katalog kasir dan reset sub-kategori ke 'semua'
     public function setKategori($kategoriId)
     {
         $this->kategoriAktif = $kategoriId;
+        $this->subKategoriAktif = 'semua';
+        $this->resetPage();
+    }
+
+    // Mengubah filter sub-kategori produk di katalog kasir dan reset ke halaman 1
+    public function setSubKategori($subKategoriId)
+    {
+        $this->subKategoriAktif = $subKategoriId;
         $this->resetPage();
     }
 
@@ -254,12 +263,19 @@ class Transaksi extends Component
         $this->dispatch('tutup-modal-sukses');
     }
 
-    // Menyaring katalog barang di halaman kasir berdasarkan kategori aktif dan kata kunci pencarian
+    // Menyaring katalog barang di halaman kasir berdasarkan kategori 2 tingkat dan kata kunci pencarian
     private function getBarangQuery()
     {
         return Barang::with(['kategori', 'satuan'])
             ->when($this->kategoriAktif !== 'semua', function ($q) {
-                $q->where('kategori_id', $this->kategoriAktif);
+                if ($this->subKategoriAktif !== 'semua') {
+                    $q->where('kategori_id', $this->subKategoriAktif);
+                } else {
+                    $q->whereHas('kategori', function ($sub) {
+                        $sub->where('parent_id', $this->kategoriAktif)
+                            ->orWhere('id', $this->kategoriAktif);
+                    });
+                }
             })
             ->when(!empty($this->search), function ($q) {
                 $q->where(function ($sub) {
@@ -269,12 +285,22 @@ class Transaksi extends Component
             });
     }
 
-    // Mengirim daftar katalog barang (9 per halaman) dan daftar kategori ke tampilan kasir
+    // Mengirim daftar katalog barang (9 per halaman) dan daftar kategori 2 tingkat ke tampilan kasir
     public function render()
     {
+        $kategoris = Kategori::with(['children' => fn($q) => $q->orderBy('nama_kategori')])
+            ->whereNull('parent_id')
+            ->orderBy('nama_kategori')
+            ->get();
+
+        $activeParentKategori = $this->kategoriAktif !== 'semua'
+            ? $kategoris->firstWhere('id', $this->kategoriAktif)
+            : null;
+
         return view('livewire.admin.transaksi.index', [
-            'barangs'   => $this->getBarangQuery()->paginate(9),
-            'kategoris' => Kategori::all(),
+            'barangs'              => $this->getBarangQuery()->paginate(9),
+            'kategoris'            => $kategoris,
+            'activeParentKategori' => $activeParentKategori,
         ]);
     }
 }

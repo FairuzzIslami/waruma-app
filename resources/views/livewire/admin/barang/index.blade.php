@@ -74,7 +74,7 @@
         </section>
 
         <!-- PENCARIAN & FILTER -->
-        <section class="kartu p-3.5 space-y-3.5 bg-white border-2 border-secondary rounded-2xl shadow-[4px_4px_0px_#232323]">
+        <section class="kartu p-3.5 space-y-3 bg-white border-2 border-secondary rounded-2xl shadow-[4px_4px_0px_#232323]">
             <div class="flex flex-col sm:flex-row gap-2.5">
                 <label class="relative flex-1 flex items-center gap-2 border-2 border-secondary rounded-xl px-3 bg-white cursor-text">
                     <img src="{{ asset('assets/icons/search.svg') }}" alt="Cari" class="w-4 h-4 object-contain shrink-0" />
@@ -93,7 +93,7 @@
                 </div>
             </div>
 
-            <!-- CHIP KATEGORI DENGAN PANAH SCROLL KIRI/KANAN -->
+            <!-- BARIS 1: CHIP KATEGORI INDUK DENGAN PANAH SCROLL KIRI/KANAN -->
             <div x-data="{
                 scrollLeft() { $refs.katContainer.scrollBy({ left: -200, behavior: 'smooth' }) },
                 scrollRight() { $refs.katContainer.scrollBy({ left: 200, behavior: 'smooth' }) }
@@ -101,9 +101,13 @@
                 <span class="text-[10px] font-bold text-gray-600 shrink-0 uppercase tracking-wider font-headline">KATEGORI:</span>
 
                 <div x-ref="katContainer" class="flex-1 flex gap-2 overflow-x-auto py-1 scroll-smooth no-scrollbar">
-                    <button wire:click="$set('filterKategori', 'semua')" class="shrink-0 border-2 border-secondary rounded-full {{ $filterKategori === 'semua' ? 'bg-primary shadow-[2px_2px_0px_#232323] font-black' : 'bg-white font-bold' }} text-[11px] px-3.5 py-1 cursor-pointer transition-all">Semua</button>
+                    <button wire:click="pilihKategoriInduk('semua')" class="shrink-0 border-2 border-secondary rounded-full {{ $filterKategori === 'semua' ? 'bg-primary shadow-[2px_2px_0px_#232323] font-black' : 'bg-white font-bold hover:bg-amber-50' }} text-[11px] px-3.5 py-1 cursor-pointer transition-all">
+                        Semua
+                    </button>
                     @foreach($kategoris as $kat)
-                        <button wire:click="$set('filterKategori', '{{ $kat->id }}')" class="shrink-0 border-2 border-secondary rounded-full {{ $filterKategori == $kat->id ? 'bg-primary shadow-[2px_2px_0px_#232323] font-black' : 'bg-white font-bold' }} text-[11px] px-3.5 py-1 cursor-pointer transition-all">{{ $kat->nama_kategori }}</button>
+                        <button wire:click="pilihKategoriInduk('{{ $kat->id }}')" class="shrink-0 border-2 border-secondary rounded-full {{ $filterKategori == $kat->id ? 'bg-primary shadow-[2px_2px_0px_#232323] font-black' : 'bg-white font-bold hover:bg-amber-50' }} text-[11px] px-3.5 py-1 cursor-pointer transition-all">
+                            {{ $kat->nama_kategori }}
+                        </button>
                     @endforeach
                 </div>
 
@@ -113,6 +117,25 @@
                     <button @click="scrollRight()" type="button" class="w-7 h-7 rounded-xl border-2 border-secondary bg-primary text-secondary grid place-items-center shadow-[2px_2px_0px_#232323] font-black text-xs hover:bg-amber-400 active:translate-x-[1px] active:translate-y-[1px] cursor-pointer">→</button>
                 </div>
             </div>
+
+            <!-- BARIS 2: CHIP SUB-KATEGORI (MUNCUL SAAT INDUK DIPILIH) -->
+            @if($activeParentKategori && $activeParentKategori->children->isNotEmpty())
+                <div class="flex items-center gap-2 pt-2 border-t border-dashed border-gray-300 overflow-x-auto py-1 no-scrollbar">
+                    <span class="text-[10px] font-extrabold text-amber-700 shrink-0 uppercase tracking-wider font-headline flex items-center gap-1">
+                        <span class="font-mono">↳</span> {{ $activeParentKategori->nama_kategori }}:
+                    </span>
+
+                    <button wire:click="pilihSubKategori('semua')" class="shrink-0 border-2 border-secondary rounded-full {{ $filterSubKategori === 'semua' ? 'bg-primary shadow-[2px_2px_0px_#232323] font-black' : 'bg-white font-bold hover:bg-amber-50' }} text-[11px] px-3 py-0.5 cursor-pointer transition-all">
+                        Semua {{ $activeParentKategori->nama_kategori }}
+                    </button>
+
+                    @foreach($activeParentKategori->children as $sub)
+                        <button wire:click="pilihSubKategori('{{ $sub->id }}')" class="shrink-0 border-2 border-secondary rounded-full {{ $filterSubKategori == $sub->id ? 'bg-primary shadow-[2px_2px_0px_#232323] font-black' : 'bg-white font-bold hover:bg-amber-50' }} text-[11px] px-3 py-0.5 cursor-pointer transition-all">
+                            {{ $sub->nama_kategori }}
+                        </button>
+                    @endforeach
+                </div>
+            @endif
         </section>
 
         <!-- TABEL DATA -->
@@ -162,7 +185,11 @@
                                 </td>
                                 <td class="p-3 whitespace-nowrap"><span class="border-[1.5px] border-secondary rounded bg-gray-100 text-[10px] font-bold px-2 py-0.5 whitespace-nowrap inline-block">{{ $item->kode_barang }}</span></td>
                                 <td class="p-3 font-bold text-xs whitespace-nowrap text-secondary">{{ $item->nama_barang }}</td>
-                                <td class="p-3 whitespace-nowrap"><span class="border-[1.5px] border-secondary rounded-full bg-gray-100 text-[10px] font-bold px-2.5 py-0.5 whitespace-nowrap inline-block">{{ $item->kategori->nama_kategori ?? '-' }}</span></td>
+                                <td class="p-3 whitespace-nowrap">
+                                    <span class="border-[1.5px] border-secondary rounded-full bg-gray-100 text-[10px] font-bold px-2.5 py-0.5 whitespace-nowrap inline-block text-secondary">
+                                        {{ $item->kategori->nama_kategori ?? '-' }}
+                                    </span>
+                                </td>
                                 <td class="p-3 whitespace-nowrap"><span class="border-[1.5px] border-secondary rounded bg-gray-100 text-[10px] font-bold px-2 py-0.5 whitespace-nowrap inline-block uppercase">{{ $item->satuan->nama_satuan ?? '-' }}</span></td>
                                 <td class="p-3 text-right text-[11px] font-medium whitespace-nowrap">Rp {{ number_format($item->harga_beli, 0, ',', '.') }}</td>
                                 <td class="p-3 text-right text-[11px] font-extrabold whitespace-nowrap text-secondary">Rp {{ number_format($item->harga_jual, 0, ',', '.') }}</td>

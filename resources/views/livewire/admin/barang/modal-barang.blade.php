@@ -69,14 +69,20 @@
                     </div>
                 </div>
 
-                <!-- KATEGORI & SATUAN -->
+                <!-- KATEGORI (OPTGROUP INDUK -> SUB-KATEGORI) & SATUAN -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label class="block text-[10px] font-extrabold text-secondary uppercase tracking-wider mb-1 font-headline">KATEGORI</label>
                         <select wire:model="kategori_id" class="w-full p-2.5 text-xs bg-white border-2 @error('kategori_id') border-red-600 text-red-600 @else border-secondary text-secondary @enderror rounded-2xl font-bold outline-none shadow-[3px_3px_0px_#232323] cursor-pointer">
                             <option value="">-- Pilih Kategori --</option>
-                            @foreach($kategoris as $kat)
-                                <option value="{{ $kat->id }}">{{ $kat->nama_kategori }}</option>
+                            @foreach($kategoris as $induk)
+                                @if($induk->children->isNotEmpty())
+                                    <optgroup label="{{ $induk->nama_kategori }}">
+                                        @foreach($induk->children as $sub)
+                                            <option value="{{ $sub->id }}">{{ $sub->nama_kategori }}</option>
+                                        @endforeach
+                                    </optgroup>
+                                @endif
                             @endforeach
                         </select>
                         @error('kategori_id')

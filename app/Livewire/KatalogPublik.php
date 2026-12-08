@@ -19,46 +19,79 @@ class KatalogPublik extends Component
 
     public $search = '';
     public $kategoriAktif = 'semua';
+    public $subKategoriAktif = 'semua';
 
     public function updatedSearch()
     {
         $this->resetPage();
     }
 
+    // Saat chip kategori induk diklik, reset pilihan sub-kategori ke 'semua'
     public function setKategori($kategoriId)
     {
-        $this->kategoriAktif = $kategoriId;
+        $this->kategoriAktif =$kategoriId;
+        $this->subKategoriAktif = 'semua';$this->resetPage();
+    }
+
+    // Saat chip sub-kategori diklik
+    public function setSubKategori($subKategoriId)
+    {
+        $this->subKategoriAktif =$subKategoriId;
         $this->resetPage();
     }
 
     public function clearSearch()
     {
-        $this->search = '';
-        $this->resetPage();
+        $this->search = '';$this->resetPage();
     }
 
     public function render()
     {
         $barangs = Barang::with(['kategori', 'satuan'])
             ->when($this->kategoriAktif !== 'semua', function ($q) {
-                $q->where('kategori_id', $this->kategoriAktif);
+                if ($this->subKategoriAktif !== 'semua') {
+                    // Filter berdasarkan sub-kategori spesifik
+                    $q->where('kategori_id',$this->subKategoriAktif);
+                } else {
+                    // Filter berdasarkan kategori induk (gabungan semua sub-kategorinya)
+                    $q->whereHas('kategori', function ($sub) {
+                        $sub->where('parent_id',$this->kategoriAktif)
+                            ->orWhere('id', $this->kategoriAktif);
+                    });
+                }
             })
             ->when(!empty($this->search), function ($q) {
                 $q->where(function ($sub) {
-                    $sub->where('nama_barang', 'like', '%' . $this->search . '%')
+                    $sub->where('nama_barang', 'like', '\%' .$this->search . '%')
                         ->orWhere('kode_barang', 'like', '%' . $this->search . '%');
                 });
             })
             ->latest()
             ->paginate(12);
 
-        $kategoris = Kategori::withCount('barang')->get();
+        // Ambil kategori induk beserta sub-kategorinya + hitung jumlah barang di setiap sub-kategori
+        $kategoris = Kategori::with(['children' => function ($q) {$q->withCount('barang')->orderBy('nama_kategori');
+            }])
+            ->whereNull('parent_id')
+            ->orderBy('nama_kategori')
+            ->get()
+            ->map(function ($induk) {
+                // Total barang pada induk adalah jumlah barang dari seluruh sub-kategorinya
+                $induk->total_barang_induk =$induk->children->sum('barang_count');
+                return $induk;
+            });
+
+        $activeParentKategori =$this->kategoriAktif !== 'semua'
+            ? $kategoris->firstWhere('id',$this->kategoriAktif)
+            : null;
+
         $totalSemuaBarang = Barang::count();
 
         return view('home.katalog-publik', [
-            'barangs'          => $barangs,
-            'kategoris'        => $kategoris,
-            'totalSemuaBarang' => $totalSemuaBarang,
+            'barangs'              => $barangs,
+            'kategoris'            => $kategoris,
+            'activeParentKategori' => $activeParentKategori,
+            'totalSemuaBarang'     => $totalSemuaBarang,
         ]);
     }
 }

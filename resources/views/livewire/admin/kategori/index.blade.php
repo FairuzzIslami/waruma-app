@@ -10,7 +10,7 @@
                     </span>
                     Kelola Kategori Barang
                 </h1>
-                <p class="text-xs sm:text-sm text-gray-600">Atur pengelompokan produk warung agar kasir dan etalase lebih rapi.</p>
+                <p class="text-xs sm:text-sm text-gray-600">Atur kategori utama dan sub-kategori produk warung agar kasir dan etalase lebih rapi.</p>
             </div>
             <button wire:click="openModalTambah" class="btn-brutal rounded-xl bg-primary px-4 py-2.5 text-xs sm:text-sm font-black text-secondary inline-flex items-center justify-center gap-2 shrink-0 self-start sm:self-auto cursor-pointer border-2 border-secondary shadow-[2px_2px_0px_#232323] hover:translate-x-[-1px] hover:translate-y-[-1px] active:translate-x-[1px] active:translate-y-[1px] transition-all">
                 + Tambah Kategori Baru
@@ -29,7 +29,7 @@
                         id="inputCari"
                         data-search-input
                         wire:model.live.debounce.300ms="search"
-                        placeholder="Cari nama kategori..."
+                        placeholder="Cari nama kategori atau sub-kategori..."
                         class="w-full py-2.5 pr-16 text-xs bg-transparent border-none outline-none font-semibold text-secondary placeholder-gray-400" />
                     <kbd class="hidden md:inline-flex items-center gap-0.5 absolute right-2.5 px-2 py-0.5 text-[10px] font-mono font-bold text-gray-500 bg-gray-100 border border-gray-300 rounded-md shadow-sm pointer-events-none">Ctrl + K</kbd>
                 </label>
@@ -39,7 +39,7 @@
                 </div>
             </div>
         </section>
-        
+
         <!-- TABEL DATA -->
         <section class="kartu bg-white border-2 border-secondary rounded-2xl shadow-[4px_4px_0px_#232323] overflow-hidden">
             <!-- BAR ATAS TABEL (CHECKBOX & HAPUS BATCH) -->
@@ -76,13 +76,26 @@
                                 <td class="p-3 text-center font-bold text-gray-500 whitespace-nowrap">
                                     {{ $kategoriList->firstItem() + $index }}
                                 </td>
-                                <td class="p-3 font-bold text-xs sm:text-sm whitespace-nowrap text-secondary">
-                                    {{ $item->nama_kategori }}
+                                <td class="p-3 text-xs sm:text-sm whitespace-nowrap">
+                                    @if($item->parent)
+                                        <div class="flex items-center gap-2 pl-5 font-semibold text-gray-700">
+                                            <span class="text-gray-400 font-mono select-none">↳</span>
+                                            <span>{{ $item->nama_kategori }}</span>
+                                        </div>
+                                    @else
+                                        <div class="font-extrabold text-secondary">
+                                            {{ $item->nama_kategori }}
+                                        </div>
+                                    @endif
                                 </td>
                                 <td class="p-3 text-center whitespace-nowrap">
-                                    <span class="border-[1.5px] border-secondary rounded-full {{ $item->barang_count > 0 ? 'bg-amber-100 text-secondary' : 'bg-gray-100 text-gray-500' }} text-[10px] font-bold px-3 py-0.5 whitespace-nowrap inline-block">
-                                        {{ $item->barang_count }} Barang
-                                    </span>
+                                    @if($item->parent_id)
+                                        <span class="border-[1.5px] border-secondary rounded-full {{ $item->barang_count > 0 ? 'bg-amber-100 text-secondary' : 'bg-gray-100 text-gray-500' }} text-[10px] font-bold px-3 py-0.5 whitespace-nowrap inline-block">
+                                            {{ $item->barang_count }} Barang
+                                        </span>
+                                    @else
+                                        <span class="text-gray-400 font-bold select-none">-</span>
+                                    @endif
                                 </td>
                                 <td class="p-3 text-center whitespace-nowrap">
                                     <button type="button" wire:click="openModalEdit({{ $item->id }})" title="Edit Kategori" class="w-7 h-7 bg-white border-2 border-secondary rounded-md text-xs font-bold shadow-[1.5px_1.5px_0px_#232323] inline-flex items-center justify-center cursor-pointer whitespace-nowrap hover:bg-amber-50 active:translate-x-[1px] active:translate-y-[1px]">
