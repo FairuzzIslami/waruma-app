@@ -29,6 +29,10 @@ class Barang extends Model
         return $this->hasMany(DetailTransaksi::class,'barang_id');
     }
 
+    public function restok(){
+        return $this->hasMany(Restok::class,'barang_id');
+    }
+
     public function satuan(){
         return $this->belongsTo(Satuan::class,'satuan_id');
     }

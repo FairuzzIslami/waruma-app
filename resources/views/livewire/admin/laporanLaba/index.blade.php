@@ -94,7 +94,7 @@
           </div>
           <div class="pt-2 border-t border-gray-200 flex items-center justify-between text-[10px] text-gray-600 font-extrabold">
             <span>Beban Pengeluaran</span>
-            <span class="bg-gray-100 px-1.5 py-0.5 rounded border border-secondary/20 text-secondary font-black">{{ count($operasionalList) }} Pos</span>
+            <span class="bg-gray-100 px-1.5 py-0.5 rounded border border-secondary/20 text-secondary font-black">{{ $operasionalList->total() }} Pos</span>
           </div>
         </div>
 
@@ -216,7 +216,7 @@
             </div>
             <button wire:click="openModalTambah" class="px-2.5 py-1 bg-primary border-2 border-secondary rounded-lg text-xs font-extrabold text-secondary shadow-[2px_2px_0px_#232323] hover:translate-x-[-1px] hover:translate-y-[-1px] transition-all cursor-pointer font-headline">+ Catat Biaya</button>
           </div>
-          <p class="text-[11px] font-semibold text-gray-500 leading-snug">Pengeluaran harian penunjang operasional & kerugian barang kadaluarsa yang mengurangi laba kotor.</p>
+          <p class="text-[11px] font-semibold text-gray-500 leading-snug">Pengeluaran harian penunjang operasional, kulakan restok, &amp; kerugian barang kadaluarsa.</p>
 
           <x-alert />
 
@@ -234,10 +234,18 @@
                   </div>
                 </div>
                 <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                  <span class="text-xs font-black text-red-600">Rp {{ number_format($item->nominal, 0, ',', '.') }}</span>
-                  <button wire:click="openModalEdit({{ $item->id }})" class="w-6 h-6 sm:w-7 sm:h-7 border-2 border-secondary rounded-lg bg-white flex items-center justify-center shadow-[1.5px_1.5px_0px_#232323] cursor-pointer hover:bg-amber-50">
-                    <img src="{{ asset('assets/icons/pencil.svg') }}" alt="Edit" class="w-3 h-3 object-contain" />
-                  </button>
+                    <div class="text-right">
+                        <span class="block text-xs font-black text-red-600">Rp {{ number_format($item->nominal, 0, ',', '.') }}</span>
+                        @if(!is_null($item->restok_id))
+                        <span class="block text-[9px] font-bold text-gray-400 leading-none mt-0.5">Otomatis</span>
+                        @endif
+                    </div>
+
+                    @if(is_null($item->restok_id))
+                        <button wire:click="openModalEdit({{ $item->id }})" class="w-6 h-6 sm:w-7 sm:h-7 border-2 border-secondary rounded-lg bg-white flex items-center justify-center shadow-[1.5px_1.5px_0px_#232323] cursor-pointer hover:bg-amber-50">
+                        <img src="{{ asset('assets/icons/pencil.svg') }}" alt="Edit" class="w-3 h-3 object-contain" />
+                        </button>
+                    @endif
                 </div>
               </div>
             @empty
@@ -245,6 +253,11 @@
                 Belum ada catatan operasional pada periode ini.
               </div>
             @endforelse
+          </div>
+
+          <!-- PAGINASI BEBAN OPERASIONAL -->
+          <div class="pt-1">
+            {{ $operasionalList->links('components.pagination') }}
           </div>
 
           <div class="pt-3 border-t-2 border-secondary flex items-center justify-between font-headline">
@@ -351,11 +364,7 @@
 
           <!-- PAGINASI NEO-BRUTALIST -->
           <div class="pt-3 border-t border-gray-200">
-            @if(view()->exists('components.pagination'))
-                {{ $transaksiList->links('components.pagination') }}
-            @else
-                {{ $transaksiList->links() }}
-            @endif
+            {{ $transaksiList->links('components.pagination') }}
           </div>
         </div>
 

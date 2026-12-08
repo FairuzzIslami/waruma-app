@@ -76,6 +76,7 @@ class LaporanLaba extends Component
         }
 
         $this->resetPage();
+        $this->resetPage('opsPage');
     }
 
     public function applyCustomDate()
@@ -92,6 +93,7 @@ class LaporanLaba extends Component
 
         $this->periode = 'custom';
         $this->resetPage();
+        $this->resetPage('opsPage');
     }
 
     // CRUD Operasional
@@ -105,13 +107,19 @@ class LaporanLaba extends Component
 
     public function openModalEdit($id)
     {
+        $item = Operasional::findOrFail($id);
+
+        if (!is_null($item->restok_id)) {
+            $this->dispatch('notif-error', message: 'Biaya restok otomatis tidak dapat diedit secara manual!');
+            return;
+        }
+
         $this->resetFormOperasional();
         $this->isEditMode = true;
 
-        $item = Operasional::findOrFail($id);
         $this->operasionalId       = $item->id;
         $this->keperluan           = $item->keperluan;
-        $this->tanggal_operasional = $item->tanggal_operasional;
+        $this->tanggal_operasional = Carbon::parse($item->tanggal_operasional)->format('Y-m-d');
         $this->nominal             = number_format($item->nominal, 0, '', '.');
         $this->catatan             = $item->catatan;
 
@@ -153,6 +161,10 @@ class LaporanLaba extends Component
         $this->showModalOperasional = false;
         $this->resetFormOperasional();
 
+        if (!$isEdit) {
+            $this->resetPage('opsPage');
+        }
+
         $pesan = $isEdit ? 'Biaya operasional berhasil diperbarui!' : 'Biaya operasional berhasil dicatat!';
         $this->dispatch('notif-sukses', message: $pesan);
     }
@@ -166,11 +178,12 @@ class LaporanLaba extends Component
     public function deleteOperasional()
     {
         if ($this->operasionalId) {
-            Operasional::where('id', $this->operasionalId)->delete();
+            Operasional::where('id', $this->operasionalId)->whereNull('restok_id')->delete();
             $this->resetFormOperasional();
 
             $this->showModalDeleteOperasional = false;
             $this->showModalOperasional = false;
+            $this->resetPage('opsPage');
 
             $this->dispatch('notif-sukses', message: 'Biaya operasional berhasil dihapus!');
         }
@@ -199,7 +212,7 @@ class LaporanLaba extends Component
             $q->when(!$isAllTime, fn($sub) => $sub->whereBetween('tanggal_transaksi', [$start, $end]));
         })->sum(DB::raw('harga_beli * jumlah')) ?? 0;
 
-        $operasional = Operasional::when(!$isAllTime, fn($q) => $q->whereBetween('tanggal_operasional', [$this->startDate, $this->endDate]))
+        $operasional = Operasional::when(!$isAllTime, fn($q) => $q->whereBetween('tanggal_operasional', [$start, $end]))
             ->sum('nominal') ?? 0;
 
         $labaKotor  = $omzet - $hpp;
@@ -264,6 +277,8 @@ class LaporanLaba extends Component
         $summary   = $this->getFinancialSummary();
         $chartData = $this->getCategoryChartData();
         $isAllTime = $this->periode === 'semua';
+        $start     = Carbon::parse($this->startDate)->startOfDay();
+        $end       = Carbon::parse($this->endDate)->endOfDay();
 
         $this->dispatch('update-category-chart', chartData: $chartData);
 
@@ -276,20 +291,18 @@ class LaporanLaba extends Component
                         });
                 });
             })
-            ->when(!$isAllTime, function ($q) {
-                $q->whereBetween('tanggal_transaksi', [
-                    Carbon::parse($this->startDate)->startOfDay(),
-                    Carbon::parse($this->endDate)->endOfDay()
-                ]);
+            ->when(!$isAllTime, function ($q) use ($start, $end) {
+                $q->whereBetween('tanggal_transaksi', [$start, $end]);
             })
             ->orderBy('tanggal_transaksi', 'desc')
             ->paginate(5);
 
-        $operasionalList = Operasional::when(!$isAllTime, function ($q) {
-                $q->whereBetween('tanggal_operasional', [$this->startDate, $this->endDate]);
+        $operasionalList = Operasional::when(!$isAllTime, function ($q) use ($start, $end) {
+                $q->whereBetween('tanggal_operasional', [$start, $end]);
             })
             ->orderBy('tanggal_operasional', 'desc')
-            ->get();
+            ->orderBy('id', 'desc')
+            ->paginate(5, ['*'], 'opsPage');
 
         return view('livewire.admin.laporanLaba.index', [
             'summary'         => $summary,

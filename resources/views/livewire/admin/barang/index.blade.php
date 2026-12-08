@@ -233,7 +233,7 @@
                 </table>
             </div>
 
-           <!-- FOOTER TABLE DENGAN PAGINATION COMPONENT -->
+            <!-- FOOTER TABLE DENGAN PAGINATION COMPONENT -->
             <div class="p-3.5 border-t-2 border-secondary bg-white">
                 {{ $barangList->links('components.pagination') }}
             </div>
@@ -244,5 +244,5 @@
     <!-- KOMPONEN MODAL -->
     @include('livewire.admin.barang.modal-barang')
     @include('livewire.admin.barang.modal-delete')
-    <x-modal-restock />
+    @include('livewire.admin.barang.modal-restock')
 </div>
