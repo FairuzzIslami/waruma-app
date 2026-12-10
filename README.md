@@ -183,6 +183,3 @@ Setelah server berjalan, buka browser dan akses **`http://127.0.0.1:8000`**. Gun
 
 ---
 
-## 📜 Lisensi
-
-Proyek ini dikembangkan untuk keperluan **edukasi dan Project Based Learning (PBL)**.
