@@ -276,15 +276,26 @@
                   RINCIAN LABA TRANSAKSI TERAKHIR
                 </h3>
               </div>
-              <p class="text-[11px] font-semibold text-gray-500 mt-1">
-                Perhitungan otomatis Harga Jual - HPP Modal = Margin Laba Bersih Transaksi.
-              </p>
             </div>
 
-            <div class="relative w-full sm:w-48 shrink-0">
-              <input type="text" wire:model.live.debounce.300ms="searchStruk" placeholder="Cari No. Struk / Item..."
-                class="w-full pl-8 pr-3 py-1.5 border-2 border-secondary rounded-xl text-xs font-bold bg-white outline-none shadow-[2px_2px_0px_#232323] focus:bg-amber-50/30 transition-colors">
-              <img src="{{ asset('assets/icons/search.svg') }}" alt="Cari" class="w-3.5 h-3.5 object-contain absolute left-2.5 top-2 text-gray-400" />
+            <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 w-full sm:w-auto shrink-0">
+              <div class="relative flex-1 sm:w-44">
+                <input type="text" wire:model.live.debounce.300ms="searchStruk" placeholder="Cari No. Struk / Item..."
+                  class="w-full pl-8 pr-3 py-1.5 border-2 border-secondary rounded-xl text-xs font-bold bg-white outline-none shadow-[2px_2px_0px_#232323] focus:bg-amber-50/30 transition-colors">
+                <img src="{{ asset('assets/icons/search.svg') }}" alt="Cari" class="w-3.5 h-3.5 object-contain absolute left-2.5 top-2 text-gray-400" />
+              </div>
+
+              <button
+                wire:click="exportExcel"
+                class="inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 bg-emerald-400 hover:bg-emerald-300 text-secondary border-2 border-secondary rounded-xl font-black uppercase text-xs shadow-[2px_2px_0px_#232323] active:translate-x-[1px] active:translate-y-[1px] transition-all cursor-pointer font-headline shrink-0"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                  <polyline points="7 10 12 15 17 10"/>
+                  <line x1="12" y1="15" x2="12" y2="3"/>
+                </svg>
+                <span>Export</span>
+              </button>
             </div>
           </div>
 

@@ -2,17 +2,19 @@
 
 namespace App\Livewire\Admin\LaporanLaba;
 
-use App\Models\Transaksi;
-use App\Models\DetailTransaksi;
-use App\Models\Operasional;
-use App\Services\BarangKadaluarsaService;
+use Carbon\Carbon;
 use Livewire\Component;
+use App\Models\Transaksi;
+use App\Models\Operasional;
 use Livewire\WithPagination;
-use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
+use App\Models\DetailTransaksi;
+use Livewire\Attributes\Layout;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
-use Carbon\Carbon;
+use Maatwebsite\Excel\Facades\Excel;
+use App\Services\BarangKadaluarsaService;
+use App\Exports\RincianTransaksiLabaExport;
 
 #[Layout('layouts.app')]
 #[Title('WARUMA - Laporan Laba Rugi & Finansial')]
@@ -94,6 +96,26 @@ class LaporanLaba extends Component
         $this->periode = 'custom';
         $this->resetPage();
         $this->resetPage('opsPage');
+    }
+
+    public function exportExcel(BarangKadaluarsaService $kadaluarsaService)
+    {
+        $kadaluarsaService->prosesOtomatis();
+
+        $labelFile = match ($this->periode) {
+            'hari_ini'   => 'Hari_Ini',
+            'minggu_ini' => 'Minggu_Ini',
+            'bulan_ini'  => 'Bulan_Ini',
+            'semua'      => 'Semua_Data',
+            default      => $this->startDate . '_sd_' . $this->endDate,
+        };
+
+        $fileName = 'Laporan_Transaksi_' . $labelFile . '.xlsx';
+
+        return Excel::download(
+            new RincianTransaksiLabaExport($this->periode, $this->startDate, $this->endDate),
+            $fileName
+        );
     }
 
     // CRUD Operasional
