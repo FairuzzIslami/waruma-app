@@ -10,11 +10,9 @@ use Livewire\Attributes\Title;
 use App\Models\Barang as BarangModel;
 use App\Models\Kategori;
 use App\Models\Satuan;
-use App\Models\Restok;
-use App\Models\Operasional;
+use App\Models\RiwayatBarang;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 use App\Services\BarangKadaluarsaService;
 use Carbon\Carbon;
@@ -68,7 +66,6 @@ class Barang extends Component
     public function updatedSearch() { $this->resetPage(); }
     public function updatedFilterStatus() { $this->resetPage(); }
 
-    // Saat chip kategori induk diklik, reset sub-kategori ke 'semua'
     public function pilihKategoriInduk($id)
     {
         $this->filterKategori = $id;
@@ -76,7 +73,6 @@ class Barang extends Component
         $this->resetPage();
     }
 
-    // Saat chip sub-kategori diklik
     public function pilihSubKategori($id)
     {
         $this->filterSubKategori = $id;
@@ -201,21 +197,38 @@ class Barang extends Component
             $fotoPath = $this->foto->store('barang', 'public');
         }
 
-        BarangModel::updateOrCreate(
-            ['id' => $this->barangId],
-            [
-                'kode_barang'        => $this->kode_barang,
-                'nama_barang'        => trim($this->nama_barang),
-                'kategori_id'        => $this->kategori_id,
-                'satuan_id'          => $this->satuan_id,
-                'harga_beli'         => $hargaBeli,
-                'harga_jual'         => $hargaJual,
-                'stok'               => (int) $this->stok,
-                'min_stok'           => (int) $this->min_stok,
-                'tanggal_kadaluarsa' => $this->tanggal_kadaluarsa ?: null,
-                'foto'               => $fotoPath,
-            ]
-        );
+        DB::transaction(function () use ($hargaBeli, $hargaJual, $fotoPath) {
+            $isNew = !$this->isEditMode;
+
+            $barang = BarangModel::updateOrCreate(
+                ['id' => $this->barangId],
+                [
+                    'kode_barang'        => $this->kode_barang,
+                    'nama_barang'        => trim($this->nama_barang),
+                    'kategori_id'        => $this->kategori_id,
+                    'satuan_id'          => $this->satuan_id,
+                    'harga_beli'         => $hargaBeli,
+                    'harga_jual'         => $hargaJual,
+                    'stok'               => (int) $this->stok,
+                    'min_stok'           => (int) $this->min_stok,
+                    'tanggal_kadaluarsa' => $this->tanggal_kadaluarsa ?: null,
+                    'foto'               => $fotoPath,
+                ]
+            );
+
+            if ($isNew) {
+                $qty = (int) $this->stok;
+                RiwayatBarang::create([
+                    'barang_id'            => $barang->id,
+                    'nama_barang_snapshot' => $barang->nama_barang,
+                    'jenis'                => 'stok_awal',
+                    'jumlah'               => $qty,
+                    'harga_beli_satuan'    => $hargaBeli,
+                    'total_biaya'          => $hargaBeli * $qty,
+                    'catatan'              => 'Stok awal pendaftaran barang baru',
+                ]);
+            }
+        });
 
         $msgText = $this->isEditMode ? 'Data barang berhasil diperbarui!' : 'Data barang berhasil disimpan!';
 
@@ -253,42 +266,27 @@ class Barang extends Component
         );
 
         DB::transaction(function () {
-            $barang     = BarangModel::with('satuan')->lockForUpdate()->findOrFail($this->restockBarangId);
+            $barang     = BarangModel::lockForUpdate()->findOrFail($this->restockBarangId);
             $qty        = (int) $this->jumlahRestock;
             $hargaBeli  = (int) $barang->harga_beli;
             $totalBiaya = $hargaBeli * $qty;
-            $satuanNama = $barang->satuan->nama_satuan ?? 'PCS';
-            $userId     = Auth::id() ?? 1;
 
-            // 1. Simpan riwayat ke tabel restok
-            $restok = Restok::create([
-                'barang_id'         => $barang->id,
-                'users_id'          => $userId,
-                'jumlah'            => $qty,
-                'harga_beli_satuan' => $hargaBeli,
-                'total_biaya'       => $totalBiaya,
-                'catatan'           => $this->catatanRestock ? trim($this->catatanRestock) : null,
+            RiwayatBarang::create([
+                'barang_id'            => $barang->id,
+                'nama_barang_snapshot' => $barang->nama_barang,
+                'jenis'                => 'restok',
+                'jumlah'               => $qty,
+                'harga_beli_satuan'    => $hargaBeli,
+                'total_biaya'          => $totalBiaya,
+                'catatan'              => $this->catatanRestock ? trim($this->catatanRestock) : null,
             ]);
 
-            // 2. Tambah stok di tabel barang
             $barang->increment('stok', $qty);
-
-            // 3. Otomatis catat pengeluaran kulakan ke tabel operasional
-            Operasional::create([
-                'users_id'            => $userId,
-                'restok_id'           => $restok->id,
-                'keperluan'           => "Restok: {$barang->nama_barang} (+{$qty} {$satuanNama})",
-                'nominal'             => $totalBiaya,
-                'tanggal_operasional' => now(),
-                'catatan'             => $this->catatanRestock
-                    ? trim($this->catatanRestock)
-                    : "Otomatis dari Restok #{$restok->id}",
-            ]);
         });
 
         $this->showModalRestock = false;
         $this->reset(['restockBarangId', 'restockNama', 'restockHargaBeli', 'restockSatuan', 'jumlahRestock', 'catatanRestock']);
-        $this->dispatch('notif-sukses', message: 'Stok berhasil ditambahkan & tercatat di beban operasional!');
+        $this->dispatch('notif-sukses', message: 'Stok berhasil ditambahkan & tercatat di histori pembelian!');
     }
 
     public function confirmDeleteSingle($id)
@@ -343,7 +341,6 @@ class Barang extends Component
             $query->whereAny(['nama_barang', 'kode_barang'], 'like', '%' . $this->search . '%');
         }
 
-        // Logika Filter 2 Tingkat (Induk & Sub-Kategori)
         if ($this->filterKategori !== 'semua') {
             if ($this->filterSubKategori !== 'semua') {
                 $query->where('kategori_id', $this->filterSubKategori);

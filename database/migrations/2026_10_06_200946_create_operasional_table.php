@@ -17,12 +17,6 @@ return new class extends Migration
                 ->constrained('users')
                 ->restrictOnDelete()
                 ->cascadeOnUpdate();
-            $table->foreignId('restok_id')
-                ->nullable()
-                ->constrained('restok')
-                ->cascadeOnDelete()
-                ->cascadeOnUpdate();
-
             $table->string('keperluan', 150);
             $table->integer('nominal');
             $table->dateTime('tanggal_operasional')->useCurrent();

@@ -216,7 +216,7 @@
             </div>
             <button wire:click="openModalTambah" class="px-2.5 py-1 bg-primary border-2 border-secondary rounded-lg text-xs font-extrabold text-secondary shadow-[2px_2px_0px_#232323] hover:translate-x-[-1px] hover:translate-y-[-1px] transition-all cursor-pointer font-headline">+ Catat Biaya</button>
           </div>
-          <p class="text-[11px] font-semibold text-gray-500 leading-snug">Pengeluaran harian penunjang operasional, kulakan restok, &amp; kerugian barang kadaluarsa.</p>
+          <p class="text-[11px] font-semibold text-gray-500 leading-snug">Pengeluaran harian penunjang operasional toko &amp; kerugian barang kadaluarsa.</p>
 
           <x-alert />
 
@@ -236,16 +236,11 @@
                 <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
                     <div class="text-right">
                         <span class="block text-xs font-black text-red-600">Rp {{ number_format($item->nominal, 0, ',', '.') }}</span>
-                        @if(!is_null($item->restok_id))
-                        <span class="block text-[9px] font-bold text-gray-400 leading-none mt-0.5">Otomatis</span>
-                        @endif
                     </div>
 
-                    @if(is_null($item->restok_id))
-                        <button wire:click="openModalEdit({{ $item->id }})" class="w-6 h-6 sm:w-7 sm:h-7 border-2 border-secondary rounded-lg bg-white flex items-center justify-center shadow-[1.5px_1.5px_0px_#232323] cursor-pointer hover:bg-amber-50">
+                    <button wire:click="openModalEdit({{ $item->id }})" class="w-6 h-6 sm:w-7 sm:h-7 border-2 border-secondary rounded-lg bg-white flex items-center justify-center shadow-[1.5px_1.5px_0px_#232323] cursor-pointer hover:bg-amber-50">
                         <img src="{{ asset('assets/icons/pencil.svg') }}" alt="Edit" class="w-3 h-3 object-contain" />
-                        </button>
-                    @endif
+                    </button>
                 </div>
               </div>
             @empty

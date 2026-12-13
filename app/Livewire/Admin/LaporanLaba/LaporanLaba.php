@@ -131,11 +131,6 @@ class LaporanLaba extends Component
     {
         $item = Operasional::findOrFail($id);
 
-        if (!is_null($item->restok_id)) {
-            $this->dispatch('notif-error', message: 'Biaya restok otomatis tidak dapat diedit secara manual!');
-            return;
-        }
-
         $this->resetFormOperasional();
         $this->isEditMode = true;
 
@@ -200,7 +195,7 @@ class LaporanLaba extends Component
     public function deleteOperasional()
     {
         if ($this->operasionalId) {
-            Operasional::where('id', $this->operasionalId)->whereNull('restok_id')->delete();
+            Operasional::where('id', $this->operasionalId)->delete();
             $this->resetFormOperasional();
 
             $this->showModalDeleteOperasional = false;

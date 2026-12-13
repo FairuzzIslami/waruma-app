@@ -4,13 +4,14 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
-class Restok extends Model
+class RiwayatBarang extends Model
 {
-    protected $table = 'restok';
+    protected $table = 'riwayat_barang';
 
     protected $fillable = [
         'barang_id',
-        'users_id',
+        'nama_barang_snapshot',
+        'jenis',
         'jumlah',
         'harga_beli_satuan',
         'total_biaya',
@@ -20,15 +21,5 @@ class Restok extends Model
     public function barang()
     {
         return $this->belongsTo(Barang::class, 'barang_id');
-    }
-
-    public function user()
-    {
-        return $this->belongsTo(User::class, 'users_id');
-    }
-
-    public function operasional()
-    {
-        return $this->hasOne(Operasional::class, 'restok_id');
     }
 }

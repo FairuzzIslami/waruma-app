@@ -2,7 +2,7 @@
 
 <h1 align="center">WaruMa</h1> <h3 align="center">Warung Mama — Sistem Kasir (POS) & Manajemen Inventaris</h3>
 
-<p align="center"> Aplikasi web <em>Point of Sale</em> (POS) dan manajemen inventaris yang dirancang untuk mendigitalisasi operasional warung—mulai dari transaksi kasir, pemantauan stok otomatis, pencatatan restok & kedaluwarsa, hingga laporan laba rugi siap ekspor. </p>
+<p align="center"> Aplikasi web <em>Point of Sale</em> (POS) dan manajemen inventaris yang dirancang untuk mendigitalisasi operasional warung—mulai dari transaksi kasir, pemantauan stok otomatis, pencatatan histori pembelian stok & kedaluwarsa, hingga laporan laba rugi siap ekspor. </p>
 
 <p align="center"> <a href="#-tentang-proyek">Tentang</a> • <a href="#-fitur-utama">Fitur</a> • <a href="#-tech-stack">Teknologi</a> • <a href="#-skema-database">Database</a> • <a href="#-struktur-direktori">Struktur</a> • <a href="#-instalasi-lokal">Instalasi</a> • <a href="#-akses--akun">Akses</a> </p>
 
@@ -12,7 +12,7 @@
 
 Pengelolaan warung secara manual sering terkendala pada pencatatan stok keluar-masuk, barang kedaluwarsa yang tidak terpantau, serta perhitungan margin keuntungan harian. **WaruMa** hadir sebagai solusi terpadu berbasis web dengan dua ruang lingkup akses:
 
-* **Panel Admin / Kasir (Terautentikasi):** Pusat kendali operasional warung untuk memproses transaksi penjualan, mengelola stok barang, mencatat restok & biaya operasional, hingga mengunduh laporan keuangan.
+* **Panel Admin / Kasir (Terautentikasi):** Pusat kendali operasional warung untuk memproses transaksi penjualan, mengelola stok & histori pembelian barang, mencatat biaya operasional, hingga mengunduh laporan keuangan.
 * **Etalase Katalog Publik (Tanpa Login):** Halaman terbuka bagi pelanggan atau pengunjung untuk melihat ketersediaan produk dan mencari barang berdasarkan kategori secara mandiri.
 
 ---
@@ -28,7 +28,7 @@ Pengelolaan warung secara manual sering terkendala pada pencatatan stok keluar-m
 
 * **Data Master Barang:** Tambah, perbarui, dan hapus produk lengkap dengan foto, kode barang, harga beli/jual, batas stok minimum, serta tanggal kedaluwarsa.
 * **Kategori Bertingkat & Satuan:** Pengelompokan produk menggunakan struktur kategori induk-subkategori (`parent_id`) serta referensi satuan barang.
-* **Otomatisasi Restok:** Penambahan stok langsung tercatat ke riwayat restok sekaligus terakumulasi otomatis sebagai pengeluaran operasional.
+* **Histori Pembelian Barang:** Pencatatan otomatis setiap penambahan stok awal produk baru (`stok_awal`) maupun kulakan ulang (`restok`) ke dalam log riwayat barang masuk tanpa membebani pengeluaran operasional harian.
 * **Deteksi Barang Kedaluwarsa:** Sistem otomatis meng-nol-kan stok produk yang melewati tanggal kedaluwarsa saat inventaris atau laporan diproses, lalu mencatat nilai modalnya ke biaya operasional.
 
 ### 3. Keuangan, Laporan & Akun
@@ -62,9 +62,9 @@ Seluruh struktur tabel dikelola melalui migrasi Laravel:
 * **`users`** — Menyimpan data akun pengelola/kasir (`username`, `password`, foto profil).
 * **`kategori` & `satuan`** — Data referensi satuan barang dan kategori hierarkis (`parent_id`).
 * **`barang`** — Master data produk, harga beli/jual, stok aktif, batas minimum, dan tanggal kedaluwarsa.
-* **`restok`** — Log penambahan stok barang beserta harga beli satuan dan total biaya restok.
+* **`riwayat_barang`** — Log histori pembelian barang masuk (`stok_awal` dan `restok`) beserta *snapshot* nama barang, jumlah, harga beli satuan, dan total biaya.
 * **`transaksi` & `detail_transaksi`** — Header transaksi penjualan dan rincian item terjual beserta *snapshot* harga saat transaksi terjadi.
-* **`operasional`** — Catatan biaya pengeluaran toko (manual maupun otomatis dari restok dan barang kedaluwarsa).
+* **`operasional`** — Catatan biaya pengeluaran operasional toko (input manual maupun otomatis dari kerugian barang kedaluwarsa).
 
 ---
 

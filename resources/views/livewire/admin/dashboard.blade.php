@@ -68,7 +68,7 @@
         <div>
           <div class="flex items-center justify-between gap-1 mb-1.5">
             <span class="text-[10px] font-black uppercase tracking-wider {{ $isDashRugi ? 'text-white/90' : 'text-gray-500' }} font-headline">
-              {{ $isDashRugi ? 'LABA BERSIH HARI INI' : 'LABA BERSIH HARI INI' }}
+              LABA BERSIH HARI INI
             </span>
 
             @if($isDashRugi)
@@ -126,7 +126,7 @@
             </span>
           </div>
           <p class="text-xl xl:text-2xl font-black text-red-600 leading-tight truncate whitespace-nowrap">
-            {{ $barangKritis->count() }} <span class="text-xs xl:text-sm font-extrabold text-red-500">Barang</span>
+            {{ $barangKritis->total() }} <span class="text-xs xl:text-sm font-extrabold text-red-500">Barang</span>
           </p>
         </div>
         <div class="pt-2 border-t border-red-200 flex items-center justify-between text-[10px] text-red-600 font-extrabold">
@@ -137,7 +137,7 @@
     </section>
 
     <!-- PERINGATAN RESTOCK (HANYA STOK MENIPIS) -->
-    @if($barangKritis->count() > 0)
+    @if($barangKritis->total() > 0)
       <section class="kartu p-4 sm:p-5 bg-amber-50 space-y-3">
         <!-- ALERT SUCCESS NOTIFIKASI -->
         <x-alert />
@@ -149,7 +149,7 @@
             <div>
               <h3 class="font-black text-xs sm:text-sm uppercase text-secondary font-headline">PERINGATAN STOK MENIPIS (RESTOCK ALERT)</h3>
               <p class="text-xs text-gray-600 font-semibold mt-0.5">
-                Terdapat <strong class="text-red-600 font-black">{{ $barangKritis->count() }} produk</strong> yang sudah mendekati batas stok minimum!
+                Terdapat <strong class="text-red-600 font-black">{{ $barangKritis->total() }} produk</strong> yang sudah mendekati batas stok minimum!
               </p>
             </div>
           </div>
@@ -185,6 +185,13 @@
             </div>
           @endforeach
         </div>
+
+        <!-- PAGINASI PRODUK KRITIS -->
+        @if($barangKritis->hasPages())
+          <div class="pt-2 border-t border-secondary/20">
+            {{ $barangKritis->links('components.pagination') }}
+          </div>
+        @endif
       </section>
     @endif
 
@@ -267,7 +274,7 @@
             </span>
           </div>
 
-          <!-- LIST TOP 3 PRODUK (LEBIH LEGA & BERSIH) -->
+          <!-- LIST TOP 3 PRODUK -->
           <div class="space-y-3">
             @forelse($produkTerlaris as $idx => $item)
               @php
@@ -280,7 +287,7 @@
               <div class="p-3.5 border-2 border-secondary rounded-xl {{ $isFirst ? 'bg-amber-50/60' : 'bg-white' }} flex items-center justify-between gap-3.5 shadow-[2px_2px_0px_#232323] hover:bg-amber-50/40 transition-colors">
                 <div class="flex items-center gap-3.5 overflow-hidden min-w-0">
 
-                  <!-- FOTO PRODUK DENGAN NOMOR URUT RAPI DI SUDUT DALAM -->
+                  <!-- FOTO PRODUK -->
                   <div class="relative w-12 h-12 border-2 border-secondary rounded-xl bg-white p-1 shrink-0 overflow-hidden">
                     <span class="absolute top-0 left-0 px-1.5 py-0.2 {{ $rankBadge }} border-r-2 border-b-2 border-secondary rounded-br-md text-[9px] font-black font-headline leading-tight">
                       #{{ $rank }}
@@ -321,7 +328,7 @@
           </div>
         </div>
 
-        <!-- FOOTER INFO RINGKAS AGAR TINGGI SEIMBANG DENGAN KOLOM KIRI -->
+        <!-- FOOTER INFO RINGKAS -->
         <div class="pt-3 border-t border-gray-200 flex items-center justify-between text-[11px] font-semibold text-gray-500">
           <span>Berdasarkan jumlah unit terjual hari ini</span>
           <a href="{{ route('laporan.laba.rugi') }}" class="font-black text-secondary hover:underline font-headline">
@@ -350,6 +357,18 @@
                       class="w-full border-2 @error('jumlahRestock') border-red-600 text-red-600 @else border-secondary text-secondary @enderror rounded-lg px-3 py-2 text-xs font-semibold bg-white focus:outline-none focus:ring-2 focus:ring-primary shadow-[2px_2px_0px_#232323]"
                   />
                   @error('jumlahRestock')
+                      <p class="text-[11px] font-extrabold text-red-600 mt-1 leading-tight">{{ $message }}</p>
+                  @enderror
+              </div>
+
+              <div>
+                  <input
+                      wire:model="catatanRestock"
+                      type="text"
+                      placeholder="Catatan kulakan (opsional)..."
+                      class="w-full border-2 @error('catatanRestock') border-red-600 text-red-600 @else border-secondary text-secondary @enderror rounded-lg px-3 py-2 text-xs font-semibold bg-white focus:outline-none focus:ring-2 focus:ring-primary shadow-[2px_2px_0px_#232323]"
+                  />
+                  @error('catatanRestock')
                       <p class="text-[11px] font-extrabold text-red-600 mt-1 leading-tight">{{ $message }}</p>
                   @enderror
               </div>

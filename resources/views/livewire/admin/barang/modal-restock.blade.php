@@ -46,16 +46,16 @@
                 @enderror
             </div>
 
-            <!-- Preview Otomatis Masuk Beban Operasional -->
+            <!-- Preview Info Nilai Belanja Stok -->
             @php
                 $estimasiBiaya = ((int) $jumlahRestock > 0) ? ((int) $jumlahRestock * (int) $restockHargaBeli) : 0;
             @endphp
             <div class="p-3 bg-amber-50 border-2 border-secondary rounded-xl flex items-center justify-between">
                 <div>
-                    <p class="text-[10px] font-black text-amber-800 uppercase font-headline">TOTAL BIAYA RESTOCK</p>
-                    <p class="text-[10px] font-semibold text-gray-600">Langsung tercatat di operasional</p>
+                    <p class="text-[10px] font-black text-amber-800 uppercase font-headline">TOTAL NILAI BELANJA</p>
+                    <p class="text-[10px] font-semibold text-gray-600">Tercatat di riwayat pembelian stok</p>
                 </div>
-                <p class="text-sm sm:text-base font-black text-red-600">
+                <p class="text-sm sm:text-base font-black text-secondary">
                     Rp {{ number_format($estimasiBiaya, 0, ',', '.') }}
                 </p>
             </div>

@@ -5,6 +5,7 @@ use App\Livewire\Admin\Kategori\Kategori;
 use App\Livewire\Admin\Satuan\Satuan;
 use App\Livewire\Admin\Dashboard;
 use App\Livewire\Admin\LaporanLaba\LaporanLaba;
+use App\Livewire\Admin\RiwayatBarang\RiwayatBarang;
 use App\Livewire\Admin\Profile\Edit as ProfileEdit;
 use App\Livewire\Admin\Profile\Index as ProfileIndex;
 use App\Livewire\Admin\Profile\Password as ProfilePassword;
@@ -23,8 +24,7 @@ Route::get('/katalog', KatalogPublik::class)->name('katalog.publik');
 Route::get('/login', Login::class)->name('login');
 Route::post('/logout', function (Request $request) {
     Auth::logout();
-    $request->session()->invalidate();
-    $request->session()->regenerateToken();
+    $request->session()->invalidate();$request->session()->regenerateToken();
     session()->flash('success', 'Kamu telah berhasil logout.');
 
     return redirect('/login');
@@ -33,7 +33,8 @@ Route::post('/logout', function (Request $request) {
 Route::middleware(['auth'])->group(function () {
     Route::get('/dashboard', Dashboard::class)->name('dashboard');
     Route::get('/barang', Barang::class)->name('barang.index');
-   Route::get('/kategori', Kategori::class)->name('kategori.index');
+    Route::get('/kategori', Kategori::class)->name('kategori.index');
+    Route::get('/riwayat-barang', RiwayatBarang::class)->name('riwayat.barang');
     Route::get('/satuan', Satuan::class)->name('satuan.index');
     Route::get('/transaksi', Transaksi::class)->name('transaksi.index');
     Route::get('/laporan-laba-rugi', LaporanLaba::class)->name('laporan.laba.rugi');

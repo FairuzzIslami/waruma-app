@@ -8,16 +8,15 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('restok', function (Blueprint $table) {
+        Schema::create('riwayat_barang', function (Blueprint $table) {
             $table->id();
             $table->foreignId('barang_id')
+                ->nullable()
                 ->constrained('barang')
-                ->restrictOnDelete()
+                ->nullOnDelete()
                 ->cascadeOnUpdate();
-            $table->foreignId('users_id')
-                ->constrained('users')
-                ->restrictOnDelete()
-                ->cascadeOnUpdate();
+            $table->string('nama_barang_snapshot', 255);
+            $table->enum('jenis', ['stok_awal', 'restok'])->default('restok');
             $table->integer('jumlah');
             $table->integer('harga_beli_satuan');
             $table->integer('total_biaya');
@@ -28,6 +27,6 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('restok');
+        Schema::dropIfExists('riwayat_barang');
     }
 };

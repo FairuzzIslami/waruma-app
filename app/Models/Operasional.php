@@ -12,7 +12,6 @@ class Operasional extends Model
 
     protected $fillable = [
         'users_id',
-        'restok_id',
         'keperluan',
         'nominal',
         'tanggal_operasional',
@@ -22,10 +21,5 @@ class Operasional extends Model
     public function user()
     {
         return $this->belongsTo(User::class, 'users_id');
-    }
-
-    public function restok()
-    {
-        return $this->belongsTo(Restok::class, 'restok_id');
     }
 }

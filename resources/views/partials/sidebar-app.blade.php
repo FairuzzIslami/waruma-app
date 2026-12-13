@@ -32,9 +32,12 @@
                 <span class="sb-text whitespace-nowrap">Dashboard</span>
             </a>
 
-            {{-- 2. Dropdown Kelola Barang (Barang, Kategori, Satuan) --}}
+            {{-- 2. Dropdown Kelola Barang (Barang, Kategori, Satuan, Histori Pembelian) --}}
             @php
-                $isBarangMenuActive = request()->routeIs('barang.*') || request()->routeIs('kategori.*') || request()->routeIs('satuan.*');
+                $isBarangMenuActive = request()->routeIs('barang.*')
+                    || request()->routeIs('kategori.*')
+                    || request()->routeIs('satuan.*')
+                    || request()->routeIs('riwayat.barang');
             @endphp
 
             <div x-data="{ open: {{ $isBarangMenuActive ? 'true' : 'false' }} }" class="space-y-1.5">
@@ -78,6 +81,13 @@
                        class="flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-headline transition-all {{ request()->routeIs('satuan.*') ? 'bg-amber-200/80 font-black text-secondary border border-secondary' : 'font-bold text-gray-600 hover:bg-amber-50 hover:text-secondary' }}">
                         <span class="w-1.5 h-1.5 rounded-full {{ request()->routeIs('satuan.*') ? 'bg-secondary' : 'bg-gray-400' }}"></span>
                         <span>Satuan</span>
+                    </a>
+
+                    {{-- Sub 4: Histori Pembelian --}}
+                    <a href="{{ route('riwayat.barang') }}"
+                       class="flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-headline transition-all {{ request()->routeIs('riwayat.barang') ? 'bg-amber-200/80 font-black text-secondary border border-secondary' : 'font-bold text-gray-600 hover:bg-amber-50 hover:text-secondary' }}">
+                        <span class="w-1.5 h-1.5 rounded-full {{ request()->routeIs('riwayat.barang') ? 'bg-secondary' : 'bg-gray-400' }}"></span>
+                        <span>Riwayat Pembelian</span>
                     </a>
                 </div>
             </div>
