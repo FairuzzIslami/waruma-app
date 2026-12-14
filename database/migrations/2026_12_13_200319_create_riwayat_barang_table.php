@@ -15,7 +15,7 @@ return new class extends Migration
                 ->constrained('barang')
                 ->nullOnDelete()
                 ->cascadeOnUpdate();
-            $table->string('nama_barang_snapshot', 255);
+            $table->string('nama_barang', 255);
             $table->enum('jenis', ['stok_awal', 'restok'])->default('restok');
             $table->integer('jumlah');
             $table->integer('harga_beli_satuan');

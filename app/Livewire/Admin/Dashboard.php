@@ -73,7 +73,7 @@ class Dashboard extends Component
 
             RiwayatBarang::create([
                 'barang_id'            => $barang->id,
-                'nama_barang_snapshot' => $barang->nama_barang,
+                'nama_barang'          => $barang->nama_barang,
                 'jenis'                => 'restok',
                 'jumlah'               => $qty,
                 'harga_beli_satuan'    => $hargaBeli,

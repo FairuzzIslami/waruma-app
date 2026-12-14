@@ -35,7 +35,7 @@ class RiwayatBarang extends Component
             ->when($this->filterJenis !== 'semua', fn($q) => $q->where('jenis', $this->filterJenis))
             ->when($this->search, function ($q) {
                 $q->where(function ($sub) {
-                    $sub->where('nama_barang_snapshot', 'like', '%' . $this->search . '%')
+                    $sub->where('nama_barang', 'like', '%' . $this->search . '%')
                         ->orWhere('catatan', 'like', '%' . $this->search . '%')
                         ->orWhereHas('barang', function ($b) {
                             $b->where('kode_barang', 'like', '%' . $this->search . '%');

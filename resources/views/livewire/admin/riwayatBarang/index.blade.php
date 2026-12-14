@@ -78,7 +78,7 @@
                   <!-- NAMA BARANG -->
                   <td class="py-3 px-3.5">
                     <div class="font-black text-secondary text-xs sm:text-[13px]">
-                      {{ $item->nama_barang_snapshot }}
+                      {{ $item->nama_barang }}
                     </div>
                   </td>
 

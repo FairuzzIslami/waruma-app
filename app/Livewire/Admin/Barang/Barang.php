@@ -220,7 +220,7 @@ class Barang extends Component
                 $qty = (int) $this->stok;
                 RiwayatBarang::create([
                     'barang_id'            => $barang->id,
-                    'nama_barang_snapshot' => $barang->nama_barang,
+                    'nama_barang'          => $barang->nama_barang,
                     'jenis'                => 'stok_awal',
                     'jumlah'               => $qty,
                     'harga_beli_satuan'    => $hargaBeli,
@@ -273,7 +273,7 @@ class Barang extends Component
 
             RiwayatBarang::create([
                 'barang_id'            => $barang->id,
-                'nama_barang_snapshot' => $barang->nama_barang,
+                'nama_barang'          => $barang->nama_barang,
                 'jenis'                => 'restok',
                 'jumlah'               => $qty,
                 'harga_beli_satuan'    => $hargaBeli,

@@ -10,7 +10,7 @@ class RiwayatBarang extends Model
 
     protected $fillable = [
         'barang_id',
-        'nama_barang_snapshot',
+        'nama_barang',
         'jenis',
         'jumlah',
         'harga_beli_satuan',
