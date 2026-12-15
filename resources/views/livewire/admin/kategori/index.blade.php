@@ -30,12 +30,11 @@
                         data-search-input
                         wire:model.live.debounce.300ms="search"
                         placeholder="Cari nama kategori atau sub-kategori..."
-                        class="wr-search-field w-full py-2.5 pr-16 text-xs bg-transparent border-0 focus:ring-0 outline-none font-semibold text-secondary placeholder-gray-400" />
-                    <kbd class="hidden md:inline-flex items-center absolute right-2.5 top-1/2 -translate-y-1/2 px-2 py-0.5 text-[10px] font-extrabold font-mono text-secondary bg-amber-100 border border-secondary/40 rounded-lg pointer-events-none">Ctrl + K</kbd>
+                        class="wr-search-field w-full py-2.5 pr-2 text-xs bg-transparent border-0 focus:ring-0 outline-none font-semibold text-secondary placeholder-gray-400" />
                 </label>
 
                 <div class="text-xs font-bold text-gray-600 shrink-0 px-2">
-                    Total: <span class="font-black text-secondary">{{ $kategoriList->total() }}</span> Kategori
+                    Total: <span class="font-black text-secondary">{{ $totalKategori }}</span> Kategori
                 </div>
             </div>
         </section>
@@ -63,46 +62,67 @@
                             <th class="p-3 w-10">#</th>
                             <th class="p-3 w-14 text-center">NO</th>
                             <th class="p-3">NAMA KATEGORI</th>
-                            <th class="p-3 text-center w-44">JUMLAH PRODUK</th>
+                            <th class="p-3 text-center w-44">SUB-KATEGORI / PRODUK</th>
                             <th class="p-3 text-center w-24">AKSI</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-200">
-                        @forelse($kategoriList as $index => $item)
-                            <tr wire:key="kategori-{{ $item->id }}" class="hover:bg-amber-50/40 transition">
+                        @forelse($kategoriList as $index => $parent)
+                            @php($isExpanded = in_array($parent->id, $expandedParents, true))
+                            <tr wire:key="kategori-parent-{{ $parent->id }}" class="hover:bg-amber-50/40 transition">
                                 <td class="p-3 whitespace-nowrap">
-                                    <input type="checkbox" wire:model.live="selectedKategori" value="{{ $item->id }}" class="w-4 h-4 accent-primary cursor-pointer" />
+                                    <input type="checkbox" wire:model.live="selectedKategori" value="{{ $parent->id }}" class="w-4 h-4 accent-primary cursor-pointer" />
                                 </td>
                                 <td class="p-3 text-center font-bold text-gray-500 whitespace-nowrap">
                                     {{ $kategoriList->firstItem() + $index }}
                                 </td>
                                 <td class="p-3 text-xs sm:text-sm whitespace-nowrap">
-                                    @if($item->parent)
-                                        <div class="flex items-center gap-2 pl-5 font-semibold text-gray-700">
-                                            <span class="text-gray-400 font-mono select-none">↳</span>
-                                            <span>{{ $item->nama_kategori }}</span>
-                                        </div>
-                                    @else
-                                        <div class="font-extrabold text-secondary">
-                                            {{ $item->nama_kategori }}
-                                        </div>
-                                    @endif
+                                    <button type="button"
+                                        wire:click="toggleExpand({{ $parent->id }})"
+                                        aria-expanded="{{ $isExpanded ? 'true' : 'false' }}"
+                                        class="inline-flex items-center gap-2 text-left font-extrabold text-secondary cursor-pointer">
+                                        <img src="{{ asset('assets/icons/chevron-down.svg') }}" alt=""
+                                            class="w-3.5 h-3.5 object-contain transition-transform {{ $isExpanded ? 'rotate-180' : '' }}" />
+                                        <span>{{ $parent->nama_kategori }}</span>
+                                    </button>
                                 </td>
                                 <td class="p-3 text-center whitespace-nowrap">
-                                    @if($item->parent_id)
-                                        <span class="border-[1.5px] border-secondary rounded-full {{ $item->barang_count > 0 ? 'bg-amber-100 text-secondary' : 'bg-gray-100 text-gray-500' }} text-[10px] font-bold px-3 py-0.5 whitespace-nowrap inline-block">
-                                            {{ $item->barang_count }} Barang
-                                        </span>
-                                    @else
-                                        <span class="text-gray-400 font-bold select-none">-</span>
-                                    @endif
+                                    <span class="border-[1.5px] border-secondary rounded-full {{ $parent->children->count() > 0 ? 'bg-amber-100 text-secondary' : 'bg-gray-100 text-gray-500' }} text-[10px] font-bold px-3 py-0.5 whitespace-nowrap inline-block">
+                                        {{ $parent->children->count() }} Sub-kategori
+                                    </span>
                                 </td>
                                 <td class="p-3 text-center whitespace-nowrap">
-                                    <button type="button" wire:click="openModalEdit({{ $item->id }})" title="Edit Kategori" class="w-7 h-7 bg-white border-2 border-secondary rounded-md text-xs font-bold shadow-[1.5px_1.5px_0px_#232323] inline-flex items-center justify-center cursor-pointer whitespace-nowrap hover:bg-amber-50 active:translate-x-[1px] active:translate-y-[1px]">
+                                    <button type="button" wire:click="openModalEdit({{ $parent->id }})" title="Edit Kategori" class="w-7 h-7 bg-white border-2 border-secondary rounded-md text-xs font-bold shadow-[1.5px_1.5px_0px_#232323] inline-flex items-center justify-center cursor-pointer whitespace-nowrap hover:bg-amber-50 active:translate-x-[1px] active:translate-y-[1px]">
                                         <img src="{{ asset('assets/icons/pencil.svg') }}" alt="Edit" class="w-3.5 h-3.5 object-contain" />
                                     </button>
                                 </td>
                             </tr>
+                            @if($isExpanded)
+                                @foreach($parent->children as $child)
+                                    <tr wire:key="kategori-child-{{ $child->id }}" class="bg-amber-50/30 hover:bg-amber-50/60 transition">
+                                        <td class="p-3 whitespace-nowrap">
+                                            <input type="checkbox" wire:model.live="selectedKategori" value="{{ $child->id }}" class="w-4 h-4 accent-primary cursor-pointer" />
+                                        </td>
+                                        <td class="p-3 text-center font-bold text-gray-400 whitespace-nowrap">↳</td>
+                                        <td class="p-3 text-xs sm:text-sm whitespace-nowrap">
+                                            <div class="flex items-center gap-2 pl-5 font-semibold text-gray-700">
+                                                <span class="text-gray-400 font-mono select-none">↳</span>
+                                                <span>{{ $child->nama_kategori }}</span>
+                                            </div>
+                                        </td>
+                                        <td class="p-3 text-center whitespace-nowrap">
+                                            <span class="border-[1.5px] border-secondary rounded-full {{ $child->barang_count > 0 ? 'bg-amber-100 text-secondary' : 'bg-gray-100 text-gray-500' }} text-[10px] font-bold px-3 py-0.5 whitespace-nowrap inline-block">
+                                                {{ $child->barang_count }} Barang
+                                            </span>
+                                        </td>
+                                        <td class="p-3 text-center whitespace-nowrap">
+                                            <button type="button" wire:click="openModalEdit({{ $child->id }})" title="Edit Kategori" class="w-7 h-7 bg-white border-2 border-secondary rounded-md text-xs font-bold shadow-[1.5px_1.5px_0px_#232323] inline-flex items-center justify-center cursor-pointer whitespace-nowrap hover:bg-amber-50 active:translate-x-[1px] active:translate-y-[1px]">
+                                                <img src="{{ asset('assets/icons/pencil.svg') }}" alt="Edit" class="w-3.5 h-3.5 object-contain" />
+                                            </button>
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            @endif
                         @empty
                             <tr>
                                 <td colspan="5" class="p-6 text-center text-gray-500 font-bold">Tidak ada data kategori ditemukan.</td>

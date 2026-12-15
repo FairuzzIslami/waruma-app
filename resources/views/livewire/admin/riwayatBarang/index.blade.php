@@ -42,7 +42,6 @@
             <img src="{{ asset('assets/icons/search.svg') }}" alt="Cari" class="w-3.5 h-3.5 object-contain shrink-0" />
             <input type="text" data-search-input wire:model.live.debounce.300ms="search" placeholder="Cari barang atau catatan..."
               class="wr-search-field w-full py-2 pr-16 border-0 bg-transparent text-xs font-bold outline-none focus:ring-0">
-            <kbd class="hidden md:inline-flex items-center absolute right-2.5 top-1/2 -translate-y-1/2 px-2 py-0.5 text-[10px] font-extrabold font-mono text-secondary bg-amber-100 border border-secondary/40 rounded-lg pointer-events-none">Ctrl + K</kbd>
           </label>
         </div>
 

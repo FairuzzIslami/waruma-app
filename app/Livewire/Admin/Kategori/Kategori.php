@@ -19,6 +19,7 @@ class Kategori extends Component
 
     // State Search & Modal
     public $search = '';
+    public array $expandedParents = [];
     public $showModalKategori = false;
     public $showModalDelete = false;
     public $isEditMode = false;
@@ -36,6 +37,11 @@ class Kategori extends Component
     {
         $this->resetPage();
         $this->resetSelection();
+
+        $search = trim((string) $this->search);
+        $this->expandedParents = $search === ''
+            ? []
+            : $this->getParentQuery()->pluck('id')->map(fn($id) => (int) $id)->all();
     }
 
     public function updatedPage()
@@ -46,11 +52,7 @@ class Kategori extends Component
     public function updatedSelectAll($value)
     {
         if ($value) {
-            $this->selectedKategori = $this->getQuery()
-                ->paginate(10)
-                ->pluck('id')
-                ->map(fn($id) => (string)$id)
-                ->toArray();
+            $this->selectedKategori = $this->getDisplayedKategoriIds();
         } else {
             $this->selectedKategori = [];
         }
@@ -58,13 +60,51 @@ class Kategori extends Component
 
     public function updatedSelectedKategori()
     {
-        $currentIds = $this->getQuery()
-            ->paginate(10)
-            ->pluck('id')
-            ->map(fn($id) => (string)$id)
-            ->toArray();
+        $this->syncSelectAll();
+    }
 
-        $this->selectAll = !empty($currentIds) && count(array_diff($currentIds, $this->selectedKategori)) === 0;
+    private function getDisplayedKategoriIds(): array
+    {
+        return $this->getParentQuery()
+            ->paginate(10)
+            ->getCollection()
+            ->flatMap(function ($parent) {
+                $ids = [(string) $parent->id];
+
+                if (in_array((int) $parent->id, array_map('intval', $this->expandedParents), true)) {
+                    $ids = array_merge(
+                        $ids,
+                        $parent->children->pluck('id')->map(fn($id) => (string) $id)->all()
+                    );
+                }
+
+                return $ids;
+            })
+            ->values()
+            ->all();
+    }
+
+    private function syncSelectAll(): void
+    {
+        $currentIds = $this->getDisplayedKategoriIds();
+        $selectedIds = array_map('strval', $this->selectedKategori);
+
+        $this->selectAll = !empty($currentIds)
+            && count(array_diff($currentIds, $selectedIds)) === 0;
+    }
+
+    public function toggleExpand(int $parentId): void
+    {
+        if (in_array($parentId, array_map('intval', $this->expandedParents), true)) {
+            $this->expandedParents = array_values(array_filter(
+                $this->expandedParents,
+                fn($id) => (int) $id !== $parentId
+            ));
+        } else {
+            $this->expandedParents[] = $parentId;
+        }
+
+        $this->syncSelectAll();
     }
 
     private function resetSelection()
@@ -147,13 +187,14 @@ class Kategori extends Component
 
     public function confirmDeleteBatch()
     {
-        if (empty($this->selectedKategori)) {
+        $selectedIds = $this->getSelectedKategoriIds();
+        if (empty($selectedIds)) {
             $this->dispatch('notif-error', message: 'Pilih minimal satu kategori yang ingin dihapus!');
             return;
         }
 
         $bermasalah = KategoriModel::withCount(['barang', 'children'])
-            ->whereIn('id', $this->selectedKategori)
+            ->whereIn('id', $selectedIds)
             ->get()
             ->filter(fn($item) => $item->barang_count > 0 || $item->children_count > 0);
 
@@ -168,8 +209,9 @@ class Kategori extends Component
 
     public function deleteSelected()
     {
-        if (!empty($this->selectedKategori)) {
-            $deletedCount = KategoriModel::whereIn('id', $this->selectedKategori)
+        $selectedIds = $this->getSelectedKategoriIds();
+        if (!empty($selectedIds)) {
+            $deletedCount = KategoriModel::whereIn('id', $selectedIds)
                 ->doesntHave('barang')
                 ->doesntHave('children')
                 ->delete();
@@ -183,20 +225,45 @@ class Kategori extends Component
         }
     }
 
+    private function getSelectedKategoriIds(): array
+    {
+        return array_values(array_unique(array_filter(
+            array_map('intval', (array) $this->selectedKategori),
+            fn($id) => $id > 0
+        )));
+    }
+
     public function resetFormKategori()
     {
         $this->reset(['kategoriId', 'nama_kategori', 'parent_id']);
         $this->resetValidation();
     }
 
-    private function getQuery()
+    private function getParentQuery()
     {
-        return KategoriModel::with('parent')
-            ->withCount('barang')
-            ->when($this->search, function ($q) {
-                $q->where('nama_kategori', 'like', '%' . $this->search . '%');
+        $search = trim((string) $this->search);
+
+        return KategoriModel::query()
+            ->whereNull('parent_id')
+            ->withCount(['barang', 'children'])
+            ->with([
+                'children' => function ($query) use ($search) {
+                    $query->withCount('barang')
+                        ->when($search !== '', function ($query) use ($search) {
+                            $query->where('nama_kategori', 'like', '%' . $search . '%');
+                        })
+                        ->orderBy('nama_kategori');
+                },
+            ])
+            ->when($search !== '', function ($query) use ($search) {
+                $query->where(function ($query) use ($search) {
+                    $query->where('nama_kategori', 'like', '%' . $search . '%')
+                        ->orWhereHas('children', function ($query) use ($search) {
+                            $query->where('nama_kategori', 'like', '%' . $search . '%');
+                        });
+                });
             })
-            ->orderByRaw('COALESCE(parent_id, id), parent_id IS NOT NULL, id ASC');
+            ->orderBy('nama_kategori');
     }
 
     public function render()
@@ -210,8 +277,9 @@ class Kategori extends Component
             ->get();
 
         return view('livewire.admin.kategori.index', [
-            'kategoriList'  => $this->getQuery()->paginate(10),
+            'kategoriList'  => $this->getParentQuery()->paginate(10),
             'parentOptions' => $parentOptions,
+            'totalKategori' => KategoriModel::count(),
         ]);
     }
 }

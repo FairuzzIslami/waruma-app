@@ -18,35 +18,75 @@
         <form wire:submit.prevent="saveBarang" class="flex flex-col min-h-0 flex-1">
             <div class="p-4 sm:p-5 space-y-4 overflow-y-auto flex-1 custom-scrollbar">
 
-                <!-- UPLOAD FOTO PRODUK -->
-                <div>
-                    <label class="block text-[10px] font-extrabold text-secondary uppercase tracking-wider mb-1.5 font-headline">FOTO PRODUK (WAJIB ADA)</label>
+                <!-- UPLOAD FOTO PRODUK (KLIK ATAU DRAG & DROP) -->
+                <div
+                    x-data="{
+                        isDragging: false,
+                        handleDrop(e) {
+                            this.isDragging = false;
+                            const file = e.dataTransfer?.files?.[0];
+                            if (!file) return;
 
-                    <label class="relative flex flex-col items-center justify-center w-full min-h-[130px] p-4 bg-[#F8F7F0] border-2 @error('foto') border-red-600 bg-red-50/30 @else border-dashed border-secondary @enderror rounded-2xl cursor-pointer hover:bg-amber-50/60 transition-all text-center group">
+                            if (!file.type.startsWith('image/')) {
+                                alert('Harap masukkan file gambar (PNG, JPG, atau WEBP).');
+                                return;
+                            }
 
-                        @if ($this->foto)
-                            <div class="w-16 h-16 sm:w-20 sm:h-20 border-2 border-secondary rounded-2xl bg-white p-0.5 overflow-hidden shadow-[3px_3px_0px_#232323] mb-2">
-                                <img src="{{ $this->foto->temporaryUrl() }}" class="w-full h-full object-cover rounded-xl" />
-                            </div>
-                            <p class="text-xs font-extrabold text-secondary font-headline">Foto Terpilih</p>
-                            <p class="text-[10px] font-semibold text-gray-500">Klik lagi untuk mengganti foto</p>
+                            const dt = new DataTransfer();
+                            dt.items.add(file);
+                            this.$refs.fileInput.files = dt.files;
+                            this.$refs.fileInput.dispatchEvent(new Event('change', { bubbles: true }));
+                        }
+                    }"
+                >
+                    <label class="block text-[10px] font-extrabold text-secondary uppercase tracking-wider mb-1.5 font-headline">
+                        FOTO PRODUK (WAJIB ADA)
+                    </label>
 
-                        @elseif ($this->oldFoto)
-                            <div class="w-16 h-16 sm:w-20 sm:h-20 border-2 border-secondary rounded-2xl bg-white p-0.5 overflow-hidden shadow-[3px_3px_0px_#232323] mb-2">
-                                <img src="{{ asset('storage/' . $this->oldFoto) }}" class="w-full h-full object-cover rounded-xl" />
-                            </div>
-                            <p class="text-xs font-extrabold text-secondary font-headline">Foto Saat Ini</p>
-                            <p class="text-[10px] font-semibold text-gray-500">Klik untuk mengganti foto</p>
+                    <label
+                        @dragover.prevent="isDragging = true"
+                        @dragleave.prevent="isDragging = false"
+                        @drop.prevent="handleDrop($event)"
+                        :class="isDragging
+                            ? 'border-solid border-secondary bg-amber-100/80 scale-[1.01] shadow-[4px_4px_0px_#232323]'
+                            : ''"
+                        class="relative flex flex-col items-center justify-center w-full min-h-[135px] p-4 bg-[#F8F7F0] border-2 @error('foto') border-red-600 bg-red-50/30 @else border-dashed border-secondary @enderror rounded-2xl cursor-pointer hover:bg-amber-50/60 transition-all text-center group"
+                    >
+                        <!-- Indikator Loading Upload Livewire -->
+                        <div wire:loading.flex wire:target="foto" class="w-full flex-col items-center justify-center py-2 text-center">
+                            <div class="mx-auto w-6 h-6 border-2 border-secondary border-t-primary rounded-full animate-spin mb-1.5"></div>
+                            <p class="text-xs font-extrabold text-secondary font-headline">Mengunggah foto...</p>
+                        </div>
 
-                        @else
-                            <div class="w-12 h-12 border-2 border-secondary rounded-2xl bg-white flex items-center justify-center shadow-[3px_3px_0px_#232323] mb-2 group-hover:scale-105 transition-transform">
-                                <img src="{{ asset('assets/icons/camera.svg') }}" alt="Kamera" class="w-6 h-6 object-contain" />
-                            </div>
-                            <p class="text-xs font-extrabold text-secondary font-headline">Pilih file foto produk</p>
-                            <p class="text-[10px] font-semibold text-gray-500 mt-0.5">Format PNG/JPG maksimal 2MB</p>
-                        @endif
+                        <!-- Preview / Tampilan Normal -->
+                        <div wire:loading.remove.flex wire:target="foto" class="w-full flex flex-col items-center justify-center text-center">
+                            @if ($this->foto)
+                                <div class="mx-auto w-16 h-16 sm:w-20 sm:h-20 border-2 border-secondary rounded-2xl bg-white p-0.5 overflow-hidden shadow-[3px_3px_0px_#232323] mb-2">
+                                    <img src="{{ $this->foto->temporaryUrl() }}" class="w-full h-full object-cover rounded-xl" />
+                                </div>
+                                <p class="text-xs font-extrabold text-secondary font-headline">Foto Terpilih</p>
+                                <p class="text-[10px] font-semibold text-gray-500">Klik atau seret foto baru ke sini untuk mengganti</p>
 
-                        <input type="file" wire:model="foto" accept="image/*" class="hidden" />
+                            @elseif ($this->oldFoto)
+                                <div class="mx-auto w-16 h-16 sm:w-20 sm:h-20 border-2 border-secondary rounded-2xl bg-white p-0.5 overflow-hidden shadow-[3px_3px_0px_#232323] mb-2">
+                                    <img src="{{ asset('storage/' . $this->oldFoto) }}" class="w-full h-full object-cover rounded-xl" />
+                                </div>
+                                <p class="text-xs font-extrabold text-secondary font-headline">Foto Saat Ini</p>
+                                <p class="text-[10px] font-semibold text-gray-500">Klik atau seret foto baru ke sini untuk mengganti</p>
+
+                            @else
+                                <div class="mx-auto w-12 h-12 border-2 border-secondary rounded-2xl bg-white flex items-center justify-center shadow-[3px_3px_0px_#232323] mb-2 group-hover:scale-105 transition-transform">
+                                    <img src="{{ asset('assets/icons/camera.svg') }}" alt="Kamera" class="w-6 h-6 object-contain" />
+                                </div>
+                                <p class="text-xs font-extrabold text-secondary font-headline">
+                                    <span x-show="!isDragging">Seret & lepas foto ke sini, atau <span class="underline decoration-primary decoration-2">klik untuk memilih</span></span>
+                                    <span x-show="isDragging" x-cloak class="text-secondary">Lepaskan file foto di sini!</span>
+                                </p>
+                                <p class="text-[10px] font-semibold text-gray-500 mt-0.5">Format PNG/JPG maksimal 2MB</p>
+                            @endif
+                        </div>
+
+                        <input x-ref="fileInput" type="file" wire:model="foto" accept="image/*" class="hidden" />
                     </label>
 
                     @error('foto')
@@ -141,21 +181,16 @@
                     </div>
                 </div>
 
-                <!-- STOK AWAL & BATAS MINIMUM STOK -->
+                <!-- STOK BARANG & BATAS MINIMUM STOK -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label class="block text-[10px] font-extrabold text-secondary uppercase tracking-wider mb-1 font-headline">
-                            {{ $isEditMode ? 'Stok Saat Ini (Terkunci)' : 'Stok Awal *' }}
+                            {{ $isEditMode ? 'STOK SAAT INI *' : 'STOK AWAL *' }}
                         </label>
-                        @if ($isEditMode)
-                            <input type="number" value="{{ $stok }}" disabled readonly class="w-full px-3.5 py-2.5 text-xs bg-gray-100 text-gray-500 border-2 border-gray-300 cursor-not-allowed rounded-2xl font-black outline-none" />
-                            <p class="text-[11px] font-semibold text-gray-500 mt-1 leading-tight">* Stok tidak dapat diubah di sini. Gunakan tombol Restock untuk menambah stok.</p>
-                        @else
-                            <input type="number" wire:model="stok" placeholder="0" class="w-full px-3.5 py-2.5 text-xs bg-white border-2 @error('stok') border-red-600 text-red-600 @else border-secondary text-slate-700 @enderror rounded-2xl font-black outline-none shadow-[3px_3px_0px_#232323]" />
-                            @error('stok')
-                                <p class="text-[11px] font-extrabold text-red-600 mt-1 leading-tight">{{ $message }}</p>
-                            @enderror
-                        @endif
+                        <input type="number" wire:model="stok" min="{{ $isEditMode ? 0 : 1 }}" placeholder="0" class="w-full px-3.5 py-2.5 text-xs bg-white border-2 @error('stok') border-red-600 text-red-600 @else border-secondary text-slate-700 @enderror rounded-2xl font-black outline-none shadow-[3px_3px_0px_#232323]" />
+                        @error('stok')
+                            <p class="text-[11px] font-extrabold text-red-600 mt-1 leading-tight">{{ $message }}</p>
+                        @enderror
                     </div>
 
                     <div>

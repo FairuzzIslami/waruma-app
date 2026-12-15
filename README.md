@@ -27,7 +27,7 @@ Pengelolaan warung secara manual sering terkendala pada pencatatan stok keluar-m
 ### 2. Manajemen Stok & Inventaris
 
 * **Data Master Barang:** Tambah, perbarui, dan hapus produk lengkap dengan foto, kode barang, harga beli/jual, batas stok minimum, serta tanggal kedaluwarsa.
-* **Penguncian Stok saat Edit:** Stok barang yang sudah ada tidak dapat diubah dari formulir edit. Record barang dikunci saat penyimpanan; penambahan stok dilakukan melalui proses restok.
+* **Penyesuaian Stok:** Owner/admin dapat mengubah stok langsung melalui formulir edit, termasuk untuk stock opname. Perubahan ini tidak menambah catatan pembelian di `riwayat_barang`; gunakan proses restok untuk mencatat stok masuk hasil pembelian.
 * **Kategori Bertingkat & Satuan:** Pengelompokan produk menggunakan struktur kategori induk-subkategori (`parent_id`) serta referensi satuan barang.
 * **Histori Pembelian Barang:** Pencatatan otomatis setiap penambahan stok awal produk baru (`stok_awal`) maupun kulakan ulang (`restok`) ke dalam log riwayat barang masuk tanpa membebani pengeluaran operasional harian.
 * **Deteksi Barang Kedaluwarsa:** Saat inventaris atau laporan diproses, sistem mengunci barang kedaluwarsa, meng-nol-kan stoknya, dan mencatat nilai modal sebagai biaya operasional dalam transaksi database.

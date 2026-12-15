@@ -148,7 +148,7 @@ class Barang extends Component
             'harga_beli'         => 'required',
             'harga_jual'         => 'required',
             'min_stok'           => 'required|integer|min:1',
-            'stok'               => $this->isEditMode ? 'nullable' : 'required|integer|min:1',
+            'stok'               => $this->isEditMode ? 'required|integer|min:0' : 'required|integer|min:1',
             'tanggal_kadaluarsa' => 'nullable|date|after_or_equal:today',
             'foto'               => $this->isEditMode ? 'nullable|image|max:2048' : 'required|image|max:2048',
         ];
@@ -163,7 +163,9 @@ class Barang extends Component
             'min_stok.required'                 => 'Batas minimum stok wajib diisi.',
             'min_stok.min'                      => 'Batas minimum stok minimal 1 (tidak boleh 0 atau minus).',
             'stok.required'                     => 'Jumlah stok wajib diisi.',
-            'stok.min'                          => 'Jumlah stok minimal 1 (tidak boleh 0 atau minus).',
+            'stok.min'                          => $this->isEditMode
+                ? 'Jumlah stok tidak boleh kurang dari 0.'
+                : 'Jumlah stok minimal 1 (tidak boleh 0 atau minus).',
             'tanggal_kadaluarsa.after_or_equal' => 'Tanggal kadaluarsa tidak boleh lewat dari hari ini.',
             'foto.required'                     => 'Foto barang wajib diunggah.',
             'foto.image'                        => 'File foto harus berupa gambar.',
@@ -213,7 +215,7 @@ class Barang extends Component
                     'satuan_id'          => $this->satuan_id,
                     'harga_beli'         => $hargaBeli,
                     'harga_jual'         => $hargaJual,
-                    'stok'               => $existingBarang ? $existingBarang->stok : (int) $this->stok,
+                    'stok'               => (int) $this->stok,
                     'min_stok'           => (int) $this->min_stok,
                     'tanggal_kadaluarsa' => $this->tanggal_kadaluarsa ?: null,
                     'foto'               => $fotoPath,
@@ -435,7 +437,7 @@ class Barang extends Component
             : null;
 
         return view('livewire.admin.barang.index', [
-            'barangList'           => $this->getBarangQuery()->latest()->paginate(5),
+            'barangList'           => $this->getBarangQuery()->latest()->paginate(10),
             'kategoris'            => $kategoris,
             'activeParentKategori' => $activeParentKategori,
             'satuans'              => Satuan::all(),
