@@ -1,4 +1,4 @@
-<p align="center"> <img src="public/assets/images/WaruMaLogo.svg" alt="WaruMa Logo" width="200"/> </p>
+<p align="center"> <img src="public/assets/images/logoWaruma.svg" alt="WaruMa Logo" width="200"/> </p>
 
 <h1 align="center">WaruMa</h1> <h3 align="center">Warung Mama — Sistem Kasir (POS) & Manajemen Inventaris</h3>
 
@@ -27,15 +27,16 @@ Pengelolaan warung secara manual sering terkendala pada pencatatan stok keluar-m
 ### 2. Manajemen Stok & Inventaris
 
 * **Data Master Barang:** Tambah, perbarui, dan hapus produk lengkap dengan foto, kode barang, harga beli/jual, batas stok minimum, serta tanggal kedaluwarsa.
+* **Penguncian Stok saat Edit:** Stok barang yang sudah ada tidak dapat diubah dari formulir edit. Record barang dikunci saat penyimpanan; penambahan stok dilakukan melalui proses restok.
 * **Kategori Bertingkat & Satuan:** Pengelompokan produk menggunakan struktur kategori induk-subkategori (`parent_id`) serta referensi satuan barang.
 * **Histori Pembelian Barang:** Pencatatan otomatis setiap penambahan stok awal produk baru (`stok_awal`) maupun kulakan ulang (`restok`) ke dalam log riwayat barang masuk tanpa membebani pengeluaran operasional harian.
-* **Deteksi Barang Kedaluwarsa:** Sistem otomatis meng-nol-kan stok produk yang melewati tanggal kedaluwarsa saat inventaris atau laporan diproses, lalu mencatat nilai modalnya ke biaya operasional.
+* **Deteksi Barang Kedaluwarsa:** Saat inventaris atau laporan diproses, sistem mengunci barang kedaluwarsa, meng-nol-kan stoknya, dan mencatat nilai modal sebagai biaya operasional dalam transaksi database.
 
 ### 3. Keuangan, Laporan & Akun
 
 * **Dashboard Ringkasan:** Pemantauan omzet hari ini, HPP, biaya operasional, laba bersih, persentase margin, peringatan stok kritis, transaksi terbaru, serta 3 produk terlaris.
 * **Laporan Laba Rugi & Grafik:** Analisis keuangan berdasarkan rentang waktu (hari ini, minggu ini, bulan ini, semua data, atau tanggal kustom), visualisasi grafik laba per kategori utama, dan pencarian riwayat struk.
-* **Ekspor Laporan Excel:** Unduh rincian transaksi sesuai periode terpilih dalam format `.xlsx`.
+* **Ekspor Laporan Excel:** Unduh rincian transaksi sesuai periode terpilih dalam format `.xlsx` melalui library Laravel Excel.
 * **Pengaturan Profil:** Pembaruan username, foto profil, dan kata sandi pengguna.
 
 ---
@@ -44,14 +45,18 @@ Pengelolaan warung secara manual sering terkendala pada pencatatan stok keluar-m
 
 Aplikasi ini dibangun menggunakan ekosistem full-stack Laravel dengan komponen antarmuka reaktif:
 
-| Lapisan | Teknologi | Versi Manifest | Peran dalam Sistem |
+| Lapisan | Teknologi | Persyaratan Manifest / Versi Lock | Peran dalam Sistem |
 | :--- | :--- | :---: | :--- |
-| **Backend** | PHP & Laravel | `^8.2` / `^11.0` | Logika bisnis, autentikasi, routing, dan manajemen data |
-| **Frontend Reaktif** | Livewire | `^4.4` | Interaktivitas halaman kasir, filter katalog, dan modal tanpa reload |
-| **Styling & Build** | Tailwind CSS & Vite | `^3.4.19` / `^5.0` | Antarmuka responsif dan bundling aset statis |
-| **Database** | MySQL | \- | Penyimpanan data relasional utama |
-| **Library Pendukung** | `maatwebsite/excel` | `^3.1` | Ekspor data rincian transaksi ke file `.xlsx` |
-| **Library Pendukung** | `chart.js` | `^4.6.1` | Visualisasi grafik laba per kategori pada halaman laporan |
+| **Backend** | PHP | `^8.2` (runtime lokal: `8.2.29`) | Menjalankan aplikasi Laravel |
+| **Backend** | Laravel Framework | `^11.0` / `v11.56.1` | Logika bisnis, autentikasi, routing, dan manajemen data |
+| **Frontend Reaktif** | Livewire | `^4.4` / `v4.4.6` | Interaktivitas halaman kasir, filter katalog, dan modal tanpa reload |
+| **Styling & Build** | Tailwind CSS | `^3.4.19` / `3.4.19` | Antarmuka responsif |
+| **Styling & Build** | Vite | `^5.0` / `5.4.21` | Bundling aset statis |
+| **Database** | MySQL | Konfigurasi Laravel | Penyimpanan data relasional utama |
+| **Library Pendukung** | `maatwebsite/excel` | `^3.1` / `3.1.70` | Ekspor rincian transaksi ke file `.xlsx` |
+| **Library Pendukung** | `chart.js` | `^4.6.1` / `4.6.1` | Visualisasi grafik laba per kategori pada halaman laporan |
+
+Versi lock mengacu pada `composer.lock` dan `package-lock.json`; versi PHP pada tabel adalah persyaratan Composer dan versi runtime CLI yang digunakan saat pengecekan.
 
 ---
 
@@ -59,12 +64,14 @@ Aplikasi ini dibangun menggunakan ekosistem full-stack Laravel dengan komponen a
 
 Seluruh struktur tabel dikelola melalui migrasi Laravel:
 
-* **`users`** — Menyimpan data akun pengelola/kasir (`username`, `password`, foto profil).
-* **`kategori` & `satuan`** — Data referensi satuan barang dan kategori hierarkis (`parent_id`).
-* **`barang`** — Master data produk, harga beli/jual, stok aktif, batas minimum, dan tanggal kedaluwarsa.
-* **`riwayat_barang`** — Log histori pembelian barang masuk (`stok_awal` dan `restok`) beserta *snapshot* nama barang, jumlah, harga beli satuan, dan total biaya.
-* **`transaksi` & `detail_transaksi`** — Header transaksi penjualan dan rincian item terjual beserta *snapshot* harga saat transaksi terjadi.
-* **`operasional`** — Catatan biaya pengeluaran operasional toko (input manual maupun otomatis dari kerugian barang kedaluwarsa).
+* **`users`** — Akun pengelola/kasir (`username`, `password`, dan `foto`).
+* **`kategori`** — Kategori produk dengan relasi induk opsional melalui `parent_id`.
+* **`satuan`** — Referensi satuan barang (`nama_satuan`).
+* **`barang`** — Master produk, termasuk foto, kode/nama barang, kategori, satuan, harga beli/jual, stok, batas minimum, dan tanggal kedaluwarsa.
+* **`riwayat_barang`** — Log stok awal dan restok. Menyimpan `barang_id` nullable, `nama_barang`, `jenis`, `jumlah`, `harga_beli_satuan`, `total_biaya`, dan `catatan`; nama tetap tercatat jika barang dihapus.
+* **`transaksi`** — Header penjualan dengan kasir (`users_id`), kode transaksi, total, pembayaran, kembalian, dan waktu transaksi.
+* **`detail_transaksi`** — Rincian barang terjual dengan jumlah serta snapshot `harga_beli`, `harga_satuan`, dan `subtotal`.
+* **`operasional`** — Pengeluaran toko dengan pengguna (`users_id`), keperluan, nominal, waktu, dan catatan; termasuk kerugian barang kedaluwarsa.
 
 ---
 
@@ -122,8 +129,6 @@ Pastikan perangkat Anda telah terpasang **PHP `^8.2`**, **Composer**, **Node.js 
    composer install
    npm install
    ```
-
-   *(Catatan: Jika melakukan instalasi paket tambahan secara manual, gunakan `composer require maatwebsite/excel` dan `npm install chart.js`)*
 
 3. **Konfigurasi file environment (`.env`):**
 
