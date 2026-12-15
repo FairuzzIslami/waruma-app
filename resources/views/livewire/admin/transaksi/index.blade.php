@@ -37,7 +37,7 @@
                     </div>
                     <div class="flex justify-between">
                         <span>Kasir  :</span>
-                        <span>{{ $transaksiSelesai->user->name ?? 'Admin' }}</span>
+                        <span>{{ $transaksiSelesai->user->username ?? 'Admin' }}</span>
                     </div>
                     <div class="flex justify-between">
                         <span>Plg.   :</span>
@@ -108,15 +108,15 @@
 
             <!-- SEARCH BAR DENGAN BADGE CTRL+K DI SEBELAH KANAN DALAM -->
             <div class="kartu p-2.5 sm:p-3 flex items-center gap-2">
-                <label class="relative flex-1 flex items-center gap-2 border-2 border-hitam rounded-xl px-3 bg-white cursor-text">
+                <label class="wr-search-wrap relative flex-1 flex items-center gap-2 border-2 border-hitam rounded-xl px-3 bg-white cursor-text">
                     <img src="{{ asset('assets/icons/search.svg') }}" alt="Cari" class="w-4 h-4 object-contain shrink-0" />
                     <input type="text"
                            id="inputCari"
                            wire:model.live.debounce.300ms="search"
                            placeholder="Ketik Nama atau Kode Barang (misal: BRG-005 atau Indomie)..."
-                           class="w-full py-2 pr-16 text-xs font-semibold bg-transparent border-none outline-none text-hitam placeholder-gray-400" />
+                           class="wr-search-field w-full py-2 pr-16 text-xs font-semibold bg-transparent border-0 focus:ring-0 outline-none text-hitam placeholder-gray-400" />
 
-                    <kbd class="hidden md:inline-flex items-center gap-0.5 absolute right-2.5 px-2 py-0.5 text-[10px] font-mono font-bold text-gray-500 bg-gray-100 border border-gray-300 rounded-md shadow-sm pointer-events-none">
+                    <kbd class="hidden md:inline-flex items-center absolute right-2.5 top-1/2 -translate-y-1/2 px-2 py-0.5 text-[10px] font-extrabold font-mono text-secondary bg-amber-100 border border-secondary/40 rounded-lg pointer-events-none">
                         Ctrl + K
                     </kbd>
                 </label>
@@ -260,7 +260,7 @@
 
             <!-- INFO KASIR & WAKTU CARBON -->
             <div class="bg-gray-100 border-b-2 border-hitam p-2.5 px-3 flex justify-between text-[11px] font-bold text-gray-600">
-                <span>Kasir: <strong>{{ auth()->user()->name ?? 'Ibu Ani' }}</strong></span>
+                <span>Kasir: <strong>{{ auth()->user()->username ?? 'Ibu Ani' }}</strong></span>
                 <span>{{ \Carbon\Carbon::now()->translatedFormat('d M Y, H:i') }}</span>
             </div>
 
@@ -329,14 +329,14 @@
                     </div>
 
                     <!-- INPUT Uang Tunai (PLACEHOLDER TEXT) -->
-                    <div class="border-2 border-hitam rounded-xl p-2 bg-white flex items-center">
+                    <div class="wr-search-wrap border-2 border-hitam rounded-xl p-2 bg-white flex items-center">
                         <span class="font-black text-sm mr-1 text-gray-400">Rp</span>
                         <input type="text"
                                x-data="{ value: @entangle('bayar').live }"
                                x-init="$watch('value', val => value = val ? String(val).replace(/\D/g, '').replace(/\B(?=(\d{3})+(?!\d))/g, '.') : '')"
                                x-model="value"
                                placeholder="0"
-                               class="w-full font-black text-lg outline-none bg-transparent text-hitam placeholder-gray-300" />
+                               class="wr-search-field w-full border-0 focus:ring-0 font-black text-lg outline-none bg-transparent text-hitam placeholder-gray-300" />
                     </div>
 
                     <!-- QUICK CASH BUTTONS -->

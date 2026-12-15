@@ -55,13 +55,14 @@
     <div class="max-w-5xl mx-auto px-4 sm:px-6 space-y-2.5">
 
       <!-- INPUT SEARCH -->
-      <div class="relative flex items-center bg-white border-3 border-hitam rounded-xl px-3.5 shadow-[4px_4px_0px_#1a1a1a]">
+      <div class="wr-search-wrap relative flex items-center bg-white border-3 border-hitam rounded-xl px-3.5 shadow-[4px_4px_0px_#1a1a1a]">
         <img src="{{ asset('assets/icons/search.svg') }}" alt="Cari" class="w-4 h-4 mr-2.5 object-contain shrink-0" />
         <input
+          data-search-input
           wire:model.live.debounce.300ms="search"
           type="search"
           placeholder="Cari barang kebutuhan Anda (contoh: Beras, Minyak, Indomie, Sabun)..."
-          class="w-full py-3 pr-8 text-xs sm:text-sm font-semibold bg-transparent border-none outline-none text-hitam placeholder-gray-400 [&::-webkit-search-cancel-button]:hidden"
+          class="wr-search-field w-full py-3 pr-8 text-xs sm:text-sm font-semibold bg-transparent border-0 focus:ring-0 outline-none text-hitam placeholder-gray-400 [&::-webkit-search-cancel-button]:hidden"
         />
 
         @if(!empty($search))

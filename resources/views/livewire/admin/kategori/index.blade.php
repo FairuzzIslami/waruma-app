@@ -23,15 +23,15 @@
         <!-- PENCARIAN -->
         <section class="kartu p-3.5 bg-white border-2 border-secondary rounded-2xl shadow-[4px_4px_0px_#232323]">
             <div class="flex flex-col sm:flex-row items-center justify-between gap-2.5">
-                <label class="relative flex-1 w-full flex items-center gap-2 border-2 border-secondary rounded-xl px-3 bg-white cursor-text">
+                <label class="wr-search-wrap relative flex-1 w-full flex items-center gap-2 border-2 border-secondary rounded-xl px-3 bg-white cursor-text">
                     <img src="{{ asset('assets/icons/search.svg') }}" alt="Cari" class="w-4 h-4 object-contain shrink-0" />
                     <input type="text"
                         id="inputCari"
                         data-search-input
                         wire:model.live.debounce.300ms="search"
                         placeholder="Cari nama kategori atau sub-kategori..."
-                        class="w-full py-2.5 pr-16 text-xs bg-transparent border-none outline-none font-semibold text-secondary placeholder-gray-400" />
-                    <kbd class="hidden md:inline-flex items-center gap-0.5 absolute right-2.5 px-2 py-0.5 text-[10px] font-mono font-bold text-gray-500 bg-gray-100 border border-gray-300 rounded-md shadow-sm pointer-events-none">Ctrl + K</kbd>
+                        class="wr-search-field w-full py-2.5 pr-16 text-xs bg-transparent border-0 focus:ring-0 outline-none font-semibold text-secondary placeholder-gray-400" />
+                    <kbd class="hidden md:inline-flex items-center absolute right-2.5 top-1/2 -translate-y-1/2 px-2 py-0.5 text-[10px] font-extrabold font-mono text-secondary bg-amber-100 border border-secondary/40 rounded-lg pointer-events-none">Ctrl + K</kbd>
                 </label>
 
                 <div class="text-xs font-bold text-gray-600 shrink-0 px-2">

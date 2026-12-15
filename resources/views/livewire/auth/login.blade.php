@@ -33,7 +33,6 @@
             <div class="relative z-10 pt-4 text-xs font-semibold text-secondary/80 flex items-center gap-1">
                 <span>Aplikasi Pengelolaan Warung —</span>
                 <span class="font-bold text-secondary">WaruMa</span>
-                <span class="ml-auto font-mono text-xs">v1.1</span>
             </div>
         </div>
 
@@ -46,7 +45,7 @@
                         Masuk ke Dashboard
                     </h2>
                     <p class="text-gray-500 text-sm mt-1 font-medium">
-                        Khusus admin / pemilik warung.
+                        Khusus pemilik warung.
                     </p>
                 </div>
 

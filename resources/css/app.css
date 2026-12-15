@@ -635,7 +635,7 @@ html::-webkit-scrollbar-thumb,
 
 /* WaruMa unified design: panduan visual yang sama untuk katalog, login, dan admin.
    Aturan ini membawa palet serta permukaan lembut welcome ke seluruh antarmuka. */
-.wr-unified {
+.wr-unified:not(.fixed) {
     background: var(--wr-paper);
     color: var(--wr-ink);
 }
@@ -659,7 +659,6 @@ html::-webkit-scrollbar-thumb,
     font-family: Poppins, sans-serif;
 }
 
-.wr-unified .kartu,
 .wr-unified .neo-box,
 .wr-unified .neo,
 .wr-unified .neo-sm {
@@ -705,23 +704,45 @@ html::-webkit-scrollbar-thumb,
     box-shadow: var(--wr-shadow-sm);
 }
 
-.wr-unified .field,
-.wr-unified input:not([type="checkbox"]):not([type="radio"]),
-.wr-unified textarea,
-.wr-unified select {
+.wr-unified .field:not(.border-red-500):not(.border-red-600):not(.border-0):not(.border-none):not(.bg-transparent):not(.wr-search-field):not(:disabled):not([readonly]),
+.wr-unified input:not([type="checkbox"]):not([type="radio"]):not(.border-red-500):not(.border-red-600):not(.border-0):not(.border-none):not(.bg-transparent):not(.wr-search-field):not(:disabled):not([readonly]),
+.wr-unified textarea:not(.border-red-500):not(.border-red-600):not(.border-0):not(.border-none):not(.bg-transparent):not(.wr-search-field):not(:disabled):not([readonly]),
+.wr-unified select:not(.border-red-500):not(.border-red-600):not(.border-0):not(.border-none):not(.bg-transparent):not(.wr-search-field):not(:disabled):not([readonly]) {
     border: 1px solid var(--wr-line-strong);
     border-radius: 0.75rem;
     background: #fff;
     box-shadow: none;
 }
 
-.wr-unified input:focus,
-.wr-unified textarea:focus,
-.wr-unified select:focus,
-.wr-unified .field:focus {
+.wr-unified input:not(.border-red-500):not(.border-red-600):not(.border-0):not(.border-none):not(.bg-transparent):not(.wr-search-field):not(:disabled):not([readonly]):focus,
+.wr-unified textarea:not(.border-red-500):not(.border-red-600):not(.border-0):not(.border-none):not(.bg-transparent):not(.wr-search-field):not(:disabled):not([readonly]):focus,
+.wr-unified select:not(.border-red-500):not(.border-red-600):not(.border-0):not(.border-none):not(.bg-transparent):not(.wr-search-field):not(:disabled):not([readonly]):focus,
+.wr-unified .field:not(.border-red-500):not(.border-red-600):not(.border-0):not(.border-none):not(.bg-transparent):not(.wr-search-field):not(:disabled):not([readonly]):focus {
     border-color: color-mix(in oklab, var(--wr-primary), var(--wr-ink) 20%);
     box-shadow: 0 0 0 3px color-mix(in oklab, var(--wr-primary), transparent 72%);
     outline: none;
+}
+
+.wr-unified input.border-0:not(.border-red-500):not(.border-red-600),
+.wr-unified input.border-none:not(.border-red-500):not(.border-red-600),
+.wr-unified input.bg-transparent:not(.border-red-500):not(.border-red-600),
+.wr-unified input.wr-search-field:not(.border-red-500):not(.border-red-600),
+.wr-unified select.border-0:not(.border-red-500):not(.border-red-600),
+.wr-unified select.border-none:not(.border-red-500):not(.border-red-600),
+.wr-unified select.bg-transparent:not(.border-red-500):not(.border-red-600),
+.wr-unified select.wr-search-field:not(.border-red-500):not(.border-red-600),
+.wr-unified .wr-search-wrap input:not(.border-red-500):not(.border-red-600),
+.wr-unified .wr-search-wrap select:not(.border-red-500):not(.border-red-600) {
+    border: none !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    outline: none !important;
+}
+
+.wr-unified .wr-search-wrap:focus-within {
+    border-color: var(--wr-primary) !important;
+    box-shadow: 0 0 0 2px rgb(246 185 14 / 0.28) !important;
 }
 
 .wr-unified .border-hitam {
@@ -854,23 +875,29 @@ body.wr-unified > nav {
 
 .wr-unified a:focus-visible,
 .wr-unified button:focus-visible,
-.wr-unified input:focus-visible,
+.wr-unified input:not(.border-0):not(.border-none):not(.bg-transparent):not(.wr-search-field):focus-visible,
 .wr-unified textarea:focus-visible,
-.wr-unified select:focus-visible,
+.wr-unified select:not(.border-0):not(.border-none):not(.bg-transparent):not(.wr-search-field):focus-visible,
 .wr-unified [role="button"]:focus-visible {
     outline: 3px solid var(--wr-primary);
     outline-offset: 3px;
 }
 
 /* Permukaan kartu dan catalog mengikuti welcome, bukan neobrutal lama */
-.wr-unified .kartu,
 .wr-unified .card,
 .wr-unified article {
     border-radius: 1.25rem;
     border-color: var(--wr-line) !important;
 }
 
-.wr-unified .kartu,
+.wr-unified .kartu {
+    border: 1px solid var(--wr-line-strong);
+    border-radius: 1.25rem;
+    background: #fff;
+    box-shadow: var(--wr-shadow-sm);
+    border-color: var(--wr-line) !important;
+}
+
 .wr-unified .card {
     background: #fff;
     box-shadow: var(--wr-shadow-sm);
@@ -938,4 +965,9 @@ body.wr-unified > nav {
     border-width: 1px;
     border-color: var(--wr-line);
     box-shadow: none;
+}
+
+.wr-unified .kartu.wr-loss-card {
+    background: rgb(254 242 242 / 0.3);
+    border-color: #fca5a5 !important;
 }

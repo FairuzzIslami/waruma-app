@@ -23,7 +23,7 @@
                 @if (Auth::user() && Auth::user()->foto)
                     <img src="{{ asset('storage/' . Auth::user()->foto) }}" alt="Foto Profile" class="w-7 h-7 rounded-full border border-secondary object-cover shrink-0">
                 @else
-                    <div class="w-7 h-7 rounded-full bg-primary border-1.5 border-secondary flex items-center justify-center font-black text-xs shrink-0 text-secondary">
+                    <div class="w-7 h-7 rounded-full bg-primary border-[1.5px] border-secondary flex items-center justify-center font-black text-xs shrink-0 text-secondary">
                         {{ strtoupper(substr(Auth::user()->username ?? 'A', 0, 1)) }}
                     </div>
                 @endif
@@ -58,7 +58,7 @@
                             Akun Terhubung
                         </p>
                     </div>
-                    <span class="border-1.5 border-secondary bg-primary text-[9px] font-extrabold px-2 py-0.5 rounded-full text-secondary uppercase shrink-0 font-headline">
+                    <span class="border-[1.5px] border-secondary bg-primary text-[9px] font-extrabold px-2 py-0.5 rounded-full text-secondary uppercase shrink-0 font-headline">
                         {{ Auth::user()->role->nama_role ?? 'Owner' }}
                     </span>
                 </div>

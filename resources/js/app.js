@@ -10,47 +10,71 @@ function loadWarumaCharts() {
 document.addEventListener('DOMContentLoaded', loadWarumaCharts);
 document.addEventListener('livewire:navigated', loadWarumaCharts);
 
-document.addEventListener('DOMContentLoaded', () => {
-    // 1. Toggle Hamburger Menu
-    const btn = document.getElementById('hamburger-btn');
+let publicUiListenersBound = false;
+
+function updateScrollTopVisibility() {
+    const scrollTopBtn = document.getElementById('scroll-top-btn');
+    if (scrollTopBtn) {
+        scrollTopBtn.classList.toggle('hidden', window.scrollY <= 300);
+    }
+}
+
+function closeMobileMenu() {
     const menu = document.getElementById('mobile-menu');
     const iconBurger = document.getElementById('icon-hamburger');
     const iconClose = document.getElementById('icon-close');
-    const mobileLinks = document.querySelectorAll('.mobile-link');
 
-    if (btn && menu) {
-        btn.addEventListener('click', () => {
-            menu.classList.toggle('hidden');
-            iconBurger.classList.toggle('hidden');
-            iconClose.classList.toggle('hidden');
-        });
+    if (menu && iconBurger && iconClose) {
+        menu.classList.add('hidden');
+        iconBurger.classList.remove('hidden');
+        iconClose.classList.add('hidden');
+    }
+}
 
-        // Tutup menu saat link diklik
-        mobileLinks.forEach(link => {
-            link.addEventListener('click', () => {
-                menu.classList.add('hidden');
-                iconBurger.classList.remove('hidden');
-                iconClose.classList.add('hidden');
-            });
-        });
+function initializePublicUi() {
+    updateScrollTopVisibility();
+
+    if (publicUiListenersBound) {
+        return;
     }
 
-    // 2. Scroll To Top Visibility & Action
-    const scrollTopBtn = document.getElementById('scroll-top-btn');
-    if (scrollTopBtn) {
-        window.addEventListener('scroll', () => {
-            if (window.scrollY > 300) {
-                scrollTopBtn.classList.remove('hidden');
-            } else {
-                scrollTopBtn.classList.add('hidden');
+    document.addEventListener('click', (event) => {
+        const target = event.target instanceof Element ? event.target : null;
+        if (!target) {
+            return;
+        }
+
+        if (target.closest('#hamburger-btn')) {
+            const menu = document.getElementById('mobile-menu');
+            const iconBurger = document.getElementById('icon-hamburger');
+            const iconClose = document.getElementById('icon-close');
+
+            if (menu && iconBurger && iconClose) {
+                menu.classList.toggle('hidden');
+                const isOpen = !menu.classList.contains('hidden');
+                iconBurger.classList.toggle('hidden', isOpen);
+                iconClose.classList.toggle('hidden', !isOpen);
             }
-        });
+            return;
+        }
 
-        scrollTopBtn.addEventListener('click', () => {
+        if (target.closest('.mobile-link')) {
+            closeMobileMenu();
+            return;
+        }
+
+        if (target.closest('#scroll-top-btn')) {
+            event.preventDefault();
             window.scrollTo({ top: 0, behavior: 'smooth' });
-        });
-    }
-});
+        }
+    });
+
+    window.addEventListener('scroll', updateScrollTopVisibility, { passive: true });
+    publicUiListenersBound = true;
+}
+
+document.addEventListener('DOMContentLoaded', initializePublicUi);
+document.addEventListener('livewire:navigated', initializePublicUi);
 
 // Global Shortcut Ctrl + K untuk Focus ke Field Pencarian
 document.addEventListener('keydown', (e) => {

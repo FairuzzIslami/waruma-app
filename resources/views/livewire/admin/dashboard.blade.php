@@ -64,15 +64,15 @@
         $labaBersihDash = $summary['labaBersih'];
         $isDashRugi     = $labaBersihDash < 0;
       @endphp
-      <div class="kartu p-4 flex flex-col justify-between min-h-[135px] hover:-translate-y-0.5 transition-all {{ $isDashRugi ? 'bg-[#CE1126] text-white' : 'bg-emerald-50/30' }}">
+      <div class="kartu p-4 flex flex-col justify-between min-h-[135px] hover:-translate-y-0.5 transition-all {{ $isDashRugi ? 'wr-loss-card bg-red-50/30 border-red-500' : 'bg-emerald-50/30' }}">
         <div>
           <div class="flex items-center justify-between gap-1 mb-1.5">
-            <span class="text-[10px] font-black uppercase tracking-wider {{ $isDashRugi ? 'text-white/90' : 'text-gray-500' }} font-headline">
+            <span class="text-[10px] font-black uppercase tracking-wider {{ $isDashRugi ? 'text-red-600' : 'text-gray-500' }} font-headline">
               LABA BERSIH HARI INI
             </span>
 
             @if($isDashRugi)
-              <span class="px-2 py-0.5 rounded-md bg-white text-[#CE1126] border-2 border-secondary text-[9px] font-black uppercase shadow-[1.5px_1.5px_0px_#232323] font-headline">
+              <span class="px-2 py-0.5 rounded-md bg-red-100 text-red-700 border border-red-300 text-[9px] font-black uppercase font-headline">
                 RUGI
               </span>
             @else
@@ -82,16 +82,16 @@
             @endif
           </div>
 
-          <p class="text-xl xl:text-2xl font-black {{ $isDashRugi ? 'text-white' : 'text-green-700' }} leading-tight flex items-baseline gap-1 truncate whitespace-nowrap">
+          <p class="text-xl xl:text-2xl font-black {{ $isDashRugi ? 'text-red-600' : 'text-green-700' }} leading-tight flex items-baseline gap-1 truncate whitespace-nowrap">
             @if($isDashRugi)
               <span class="text-base xl:text-lg font-black">-</span>
             @endif
-            <span class="text-xs xl:text-sm font-extrabold {{ $isDashRugi ? 'text-white/90' : 'text-green-600' }}">Rp</span>{{ number_format(abs($labaBersihDash), 0, ',', '.') }}
+            <span class="text-xs xl:text-sm font-extrabold {{ $isDashRugi ? 'text-red-600' : 'text-green-600' }}">Rp</span>{{ number_format(abs($labaBersihDash), 0, ',', '.') }}
           </p>
         </div>
 
-        <div class="pt-2 border-t {{ $isDashRugi ? 'border-white/25 text-white/90' : 'border-emerald-100 text-gray-600' }} flex items-center justify-between text-[10px] font-extrabold">
-          <span>HPP Modal: <strong class="{{ $isDashRugi ? 'text-white' : 'text-secondary' }}">Rp {{ number_format($summary['hpp'], 0, ',', '.') }}</strong></span>
+        <div class="pt-2 border-t {{ $isDashRugi ? 'border-red-200 text-gray-600' : 'border-emerald-100 text-gray-600' }} flex items-center justify-between text-[10px] font-extrabold">
+          <span>HPP Modal: <strong class="{{ $isDashRugi ? 'text-red-600' : 'text-secondary' }}">Rp {{ number_format($summary['hpp'], 0, ',', '.') }}</strong></span>
           @if($isDashRugi)
             <span class="bg-white text-secondary px-1.5 py-0.5 rounded border border-secondary text-[9px] font-black">Minus</span>
           @endif

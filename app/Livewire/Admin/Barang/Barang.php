@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use App\Services\BarangKadaluarsaService;
 use Carbon\Carbon;
+use DomainException;
 
 #[Layout('layouts.app')]
 #[Title('WARUMA - Kelola Stok & Inventaris')]
@@ -309,21 +310,67 @@ class Barang extends Component
 
     public function deleteSelected()
     {
-        if (count($this->selectedBarang) > 0) {
-            $items = BarangModel::whereIn('id', $this->selectedBarang)->get();
-            foreach ($items as $item) {
-                if ($item->foto && Storage::disk('public')->exists($item->foto)) {
-                    Storage::disk('public')->delete($item->foto);
-                }
-                $item->delete();
-            }
+        if (empty($this->selectedBarang)) {
+            $this->showModalDelete = false;
+            return;
+        }
 
-            $this->selectedBarang = [];
-            $this->selectAll = false;
-            $this->dispatch('notif-sukses', message: 'Data barang berhasil dihapus!');
+        try {
+            $fotoPaths = DB::transaction(function () {
+                $items = BarangModel::whereIn('id', $this->selectedBarang)
+                    ->orderBy('id')
+                    ->lockForUpdate()
+                    ->get();
+
+                if ($items->isEmpty()) {
+                    throw new DomainException('Barang yang dipilih sudah tidak tersedia.');
+                }
+
+                foreach ($items as $item) {
+                    if ($item->detailTransaksi()->exists()) {
+                        throw new DomainException('Barang tidak dapat dihapus karena sudah memiliki riwayat transaksi penjualan.');
+                    }
+                }
+
+                $fotoPaths = [];
+                foreach ($items as $item) {
+                    $fotoPath = $item->foto;
+                    if (!$item->delete()) {
+                        throw new \RuntimeException('Data barang gagal dihapus.');
+                    }
+
+                    if ($fotoPath) {
+                        $fotoPaths[] = $fotoPath;
+                    }
+                }
+
+                return $fotoPaths;
+            });
+        } catch (DomainException $e) {
+            $this->showModalDelete = false;
+            $this->dispatch('notif-error', message: $e->getMessage());
+            return;
         }
 
         $this->showModalDelete = false;
+        $fotoCleanupFailed = false;
+        foreach ($fotoPaths as $fotoPath) {
+            if (
+                Storage::disk('public')->exists($fotoPath)
+                && !Storage::disk('public')->delete($fotoPath)
+            ) {
+                $fotoCleanupFailed = true;
+            }
+        }
+
+        $this->selectedBarang = [];
+        $this->selectAll = false;
+
+        if ($fotoCleanupFailed) {
+            $this->dispatch('notif-warning', message: 'Data barang berhasil dihapus, tetapi sebagian foto gagal dihapus.');
+        } else {
+            $this->dispatch('notif-sukses', message: 'Data barang berhasil dihapus!');
+        }
     }
 
     public function resetForm()

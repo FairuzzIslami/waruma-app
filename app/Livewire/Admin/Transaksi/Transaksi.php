@@ -13,6 +13,7 @@ use Livewire\Attributes\Title;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use Carbon\Carbon;
+use DomainException;
 
 #[Layout('layouts.app')]
 #[Title('WARUMA - Kasir & Transaksi POS')]
@@ -192,7 +193,7 @@ class Transaksi extends Component
         $cleanBayar = (int) str_replace('.', '', (string) $this->bayar);
 
         // 1. Validasi sebelum menyimpan ke database
-        if (empty($this->keranjang)) {
+        if (!is_array($this->keranjang) || empty($this->keranjang)) {
             $this->dispatch('notif-error', message: 'Keranjang masih kosong!');
             return;
         }
@@ -202,57 +203,103 @@ class Transaksi extends Component
             return;
         }
 
-        if ($cleanBayar < $this->totalHarga) {
-            $this->dispatch('notif-error', message: 'Nominal uang tunai kurang dari total tagihan!');
+        try {
+            $transaksi = DB::transaction(function () use ($cleanBayar) {
+                $cart = [];
+                foreach ($this->keranjang as $item) {
+                    if (!is_array($item)) {
+                        throw new DomainException('Data keranjang tidak valid. Silakan periksa kembali barang yang dipilih.');
+                    }
+
+                    $barangIdValue = $item['barang_id'] ?? null;
+                    $qtyValue = $item['qty'] ?? null;
+                    if (
+                        (!is_int($barangIdValue) && !is_string($barangIdValue))
+                        || (!is_int($qtyValue) && !is_string($qtyValue))
+                    ) {
+                        throw new DomainException('Data barang atau jumlah pada keranjang tidak valid.');
+                    }
+
+                    $barangId = filter_var($barangIdValue, FILTER_VALIDATE_INT);
+                    $qty = filter_var($qtyValue, FILTER_VALIDATE_INT);
+
+                    if ($barangId === false || $barangId < 1 || $qty === false || $qty < 1) {
+                        throw new DomainException('Data barang atau jumlah pada keranjang tidak valid.');
+                    }
+
+                    if (isset($cart[$barangId])) {
+                        throw new DomainException('Keranjang berisi barang duplikat. Silakan muat ulang keranjang.');
+                    }
+
+                    $cart[$barangId] = $qty;
+                }
+
+                if (empty($cart)) {
+                    throw new DomainException('Keranjang masih kosong!');
+                }
+
+                ksort($cart);
+                $barangs = Barang::whereIn('id', array_keys($cart))
+                    ->orderBy('id')
+                    ->lockForUpdate()
+                    ->get()
+                    ->keyBy('id');
+
+                if ($barangs->count() !== count($cart)) {
+                    throw new DomainException('Salah satu barang di keranjang sudah tidak tersedia.');
+                }
+
+                $totalHarga = 0;
+                foreach ($cart as $barangId => $qty) {
+                    $barang = $barangs->get($barangId);
+
+                    if ($barang->stok < $qty) {
+                        throw new DomainException("Stok {$barang->nama_barang} tidak mencukupi. Tersedia {$barang->stok}.");
+                    }
+
+                    $totalHarga += (int) $barang->harga_jual * $qty;
+                }
+
+                if ($cleanBayar < $totalHarga) {
+                    throw new DomainException('Nominal uang tunai kurang dari total tagihan terbaru.');
+                }
+
+                $transaksi = TransaksiModel::create([
+                    'kode_transaksi'    => $this->kodeTransaksiBerikutnya,
+                    'users_id'          => Auth::id() ?? 1,
+                    'total_harga'       => $totalHarga,
+                    'bayar'             => $cleanBayar,
+                    'kembali'           => $cleanBayar - $totalHarga,
+                    'tanggal_transaksi' => Carbon::now(),
+                ]);
+
+                foreach ($cart as $barangId => $qty) {
+                    $barang = $barangs->get($barangId);
+                    $hargaJual = (int) $barang->harga_jual;
+                    $hargaBeli = (int) $barang->harga_beli;
+                    $subtotal = $hargaJual * $qty;
+
+                    DetailTransaksi::create([
+                        'transaksi_id' => $transaksi->id,
+                        'barang_id'    => $barang->id,
+                        'jumlah'       => $qty,
+                        'harga_beli'   => $hargaBeli,
+                        'harga_satuan' => $hargaJual,
+                        'subtotal'     => $subtotal,
+                    ]);
+
+                    $barang->decrement('stok', $qty);
+                }
+
+                return $transaksi;
+            });
+        } catch (DomainException $e) {
+            $this->dispatch('notif-error', message: $e->getMessage());
             return;
         }
 
-        // 2. Gunakan Database Transaction (DB::beginTransaction) agar semua proses bersifat atomik:
-        // Jika salah satu gagal (misal gagal potong stok), seluruh data transaksi dibatalkan (rollback)
-        DB::beginTransaction();
-        try {
-            $kodeTrx = $this->kodeTransaksiBerikutnya;
-
-            // 3. Simpan data header/induk transaksi ke tabel `transaksi`
-            $transaksi = TransaksiModel::create([
-                'kode_transaksi'    => $kodeTrx,
-                'users_id'          => Auth::id() ?? 1, // Mencatat kasir yang sedang login
-                'total_harga'       => $this->totalHarga,
-                'bayar'             => $cleanBayar,
-                'kembali'           => $this->kembali,
-                'tanggal_transaksi' => Carbon::now(),
-            ]);
-
-            // 4. Looping setiap barang di keranjang untuk disimpan ke `detail_transaksi` & dikurangi stoknya
-            foreach ($this->keranjang as $item) {
-                DetailTransaksi::create([
-                    'transaksi_id' => $transaksi->id,
-                    'barang_id'    => $item['barang_id'],
-                    'jumlah'       => $item['qty'],
-                    'harga_beli'   => $item['harga_beli'],   // Snapshot harga modal saat transaksi (untuk laporan laba)
-                    'harga_satuan' => $item['harga_jual'],   // Snapshot harga jual saat transaksi
-                    'subtotal'     => $item['subtotal'],
-                ]);
-
-                // Kurangi stok barang di tabel `barang` sesuai jumlah yang dibeli
-                $barang = Barang::find($item['barang_id']);
-                if ($barang) {
-                    $barang->decrement('stok', $item['qty']);
-                }
-            }
-
-            // 5. Permanenkan semua perubahan ke database jika tidak ada error
-            DB::commit();
-
-            // 6. Muat relasi detail barang untuk ditampilkan di struk, lalu buka modal sukses
-            $this->transaksiSelesai = $transaksi->load('detailTransaksi.barang');
-            $this->dispatch('buka-modal-sukses');
-
-        } catch (\Exception $e) {
-            // Batalkan semua query jika terjadi error di tengah jalan agar data tidak korup
-            DB::rollBack();
-            $this->dispatch('notif-error', message: 'Gagal memproses transaksi: ' . $e->getMessage());
-        }
+        $this->transaksiSelesai = $transaksi->load('detailTransaksi.barang');
+        $this->dispatch('buka-modal-sukses');
     }
 
     // Menutup modal struk dan mereset layar kasir agar siap melayani pembeli berikutnya

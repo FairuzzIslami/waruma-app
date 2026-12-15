@@ -416,7 +416,7 @@
                                     class="grid h-11 w-11 place-items-center rounded-full bg-primary font-headline font-extrabold text-sm text-secondary">IA</span>
                                 <div>
                                     <h5 class="font-headline font-bold text-sm">Ibu Ani S.</h5>
-                                    <p class="text-[11px] font-body text-white/50">Pemilik &amp; Pengelola WaruMa</p>
+                                    <p class="text-[11px] font-body text-secondary/70">Pemilik &amp; Pengelola WaruMa</p>
                                 </div>
                             </div>
                         </div>

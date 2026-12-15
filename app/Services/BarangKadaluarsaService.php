@@ -17,16 +17,14 @@ class BarangKadaluarsaService
      */
     public function prosesOtomatis(): int
     {
-        $expiredItems = Barang::whereNotNull('tanggal_kadaluarsa')
-            ->whereDate('tanggal_kadaluarsa', '<=', Carbon::today())
-            ->where('stok', '>', 0)
-            ->get();
+        return DB::transaction(function () {
+            $expiredItems = Barang::whereNotNull('tanggal_kadaluarsa')
+                ->whereDate('tanggal_kadaluarsa', '<=', Carbon::today())
+                ->where('stok', '>', 0)
+                ->orderBy('id')
+                ->lockForUpdate()
+                ->get();
 
-        if ($expiredItems->isEmpty()) {
-            return 0;
-        }
-
-        DB::transaction(function () use ($expiredItems) {
             foreach ($expiredItems as $item) {
                 $qtyBuang      = $item->stok;
                 $totalKerugian = $item->harga_beli * $qtyBuang;
@@ -45,8 +43,8 @@ class BarangKadaluarsaService
                     'tanggal_kadaluarsa' => null,
                 ]);
             }
-        });
 
-        return $expiredItems->count();
+            return $expiredItems->count();
+        });
     }
 }

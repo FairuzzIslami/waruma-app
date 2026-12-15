@@ -47,6 +47,10 @@ class KatalogPublik extends Component
 
     public function render()
     {
+        $search = trim((string) $this->search);
+        $escapedSearch = addcslashes($search, '\\%_');
+        $searchPattern = '%' . $escapedSearch . '%';
+
         $barangs = Barang::with(['kategori', 'satuan'])
             ->when($this->kategoriAktif !== 'semua', function ($q) {
                 if ($this->subKategoriAktif !== 'semua') {
@@ -60,10 +64,10 @@ class KatalogPublik extends Component
                     });
                 }
             })
-            ->when(!empty($this->search), function ($q) {
-                $q->where(function ($sub) {
-                    $sub->where('nama_barang', 'like', '\%' .$this->search . '%')
-                        ->orWhere('kode_barang', 'like', '%' . $this->search . '%');
+            ->when($search !== '', function ($q) use ($searchPattern) {
+                $q->where(function ($sub) use ($searchPattern) {
+                    $sub->where('nama_barang', 'like', $searchPattern)
+                        ->orWhere('kode_barang', 'like', $searchPattern);
                 });
             })
             ->latest()

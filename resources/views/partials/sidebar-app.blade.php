@@ -128,7 +128,7 @@
             @if (Auth::user() && Auth::user()->foto)
                 <img src="{{ asset('storage/' . Auth::user()->foto) }}" alt="Foto Profile" class="w-7 h-7 rounded-full border border-secondary object-cover shrink-0">
             @else
-                <div class="w-7 h-7 rounded-full bg-primary border-1.5 border-secondary flex items-center justify-center font-black text-xs shrink-0 text-secondary">
+                <div class="w-7 h-7 rounded-full bg-primary border-[1.5px] border-secondary flex items-center justify-center font-black text-xs shrink-0 text-secondary">
                     {{ strtoupper(substr(Auth::user()->username ?? 'A', 0, 1)) }}
                 </div>
             @endif

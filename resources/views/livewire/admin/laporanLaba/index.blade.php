@@ -25,13 +25,13 @@
 
           <!-- Custom Date Input -->
           <div class="flex flex-wrap items-center gap-2 text-xs font-bold w-full sm:w-auto">
-            <div class="flex-1 sm:flex-none border-2 border-secondary rounded-xl px-2.5 py-1.5 bg-white flex items-center shadow-[2px_2px_0px_#232323]">
+            <div class="wr-search-wrap flex-1 sm:flex-none border-2 border-secondary rounded-xl px-2.5 py-1.5 bg-white flex items-center shadow-[2px_2px_0px_#232323]">
               <span class="text-gray-400 text-[10px] mr-1.5 uppercase font-black font-headline">DARI:</span>
-              <input type="date" wire:model="startDate" class="bg-transparent font-extrabold text-xs outline-none w-full cursor-pointer text-secondary">
+              <input type="date" wire:model="startDate" class="wr-search-field border-0 focus:ring-0 bg-transparent font-extrabold text-xs outline-none w-full cursor-pointer text-secondary">
             </div>
             <span class="text-xs font-black text-secondary font-headline">s/d</span>
-            <div class="flex-1 sm:flex-none border-2 border-secondary rounded-xl px-2.5 py-1.5 bg-white flex items-center shadow-[2px_2px_0px_#232323]">
-              <input type="date" wire:model="endDate" class="bg-transparent font-extrabold text-xs outline-none w-full cursor-pointer text-secondary">
+            <div class="wr-search-wrap flex-1 sm:flex-none border-2 border-secondary rounded-xl px-2.5 py-1.5 bg-white flex items-center shadow-[2px_2px_0px_#232323]">
+              <input type="date" wire:model="endDate" class="wr-search-field border-0 focus:ring-0 bg-transparent font-extrabold text-xs outline-none w-full cursor-pointer text-secondary">
             </div>
             <button wire:click="applyCustomDate" class="w-full sm:w-auto px-4 py-2 bg-secondary text-white border-2 border-secondary rounded-xl font-black uppercase btn-brutal text-xs cursor-pointer shadow-[2px_2px_0px_#232323] font-headline">Terapkan</button>
           </div>
@@ -128,12 +128,12 @@
           $isRugi     = $labaBersih < 0;
           $isUntung   = $labaBersih > 0;
 
-          $cardBg     = $isRugi ? 'bg-[#CE1126]' : ($isUntung ? 'bg-primary' : 'bg-white');
-          $textColor  = $isRugi ? 'text-white' : 'text-secondary';
-          $borderLine = $isRugi ? 'border-white/25' : 'border-secondary/20';
+          $cardBg     = $isRugi ? 'wr-loss-card bg-red-50/30 border-red-500' : ($isUntung ? 'bg-primary' : 'bg-white');
+          $textColor  = $isRugi ? 'text-red-600' : 'text-secondary';
+          $borderLine = $isRugi ? 'border-red-200' : 'border-secondary/20';
           $statusText = $isRugi ? 'RUGI' : ($isUntung ? 'UNTUNG' : 'IMPAS');
           $badgeStyle = $isRugi
-              ? 'bg-white text-[#CE1126] border-secondary'
+              ? 'bg-red-100 text-red-700 border-red-300'
               : ($isUntung ? 'bg-emerald-400 text-secondary border-secondary' : 'bg-gray-100 text-secondary border-secondary');
         @endphp
 
@@ -158,7 +158,7 @@
             </p>
           </div>
 
-          <div class="pt-2 border-t {{ $borderLine }} flex items-center justify-between text-[10px] font-black {{ $textColor }}">
+          <div class="pt-2 border-t {{ $borderLine }} flex items-center justify-between text-[10px] font-black {{ $isRugi ? 'text-gray-600' : 'text-secondary' }}">
             <span class="font-headline uppercase tracking-wide">
               {{ $isRugi ? 'DEFISIT KAS TOKO' : ($isUntung ? 'PROFIT BERSIH TOKO' : 'BELUM ADA MARGIN') }}
             </span>
@@ -274,11 +274,12 @@
             </div>
 
             <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 w-full sm:w-auto shrink-0">
-              <div class="relative flex-1 sm:w-44">
-                <input type="text" wire:model.live.debounce.300ms="searchStruk" placeholder="Cari No. Struk / Item..."
-                  class="w-full pl-8 pr-3 py-1.5 border-2 border-secondary rounded-xl text-xs font-bold bg-white outline-none shadow-[2px_2px_0px_#232323] focus:bg-amber-50/30 transition-colors">
-                <img src="{{ asset('assets/icons/search.svg') }}" alt="Cari" class="w-3.5 h-3.5 object-contain absolute left-2.5 top-2 text-gray-400" />
-              </div>
+              <label class="wr-search-wrap relative flex flex-1 sm:w-44 items-center gap-2 border-2 border-secondary rounded-xl bg-white px-3">
+                <img src="{{ asset('assets/icons/search.svg') }}" alt="Cari" class="w-3.5 h-3.5 object-contain shrink-0" />
+                <input type="text" data-search-input wire:model.live.debounce.300ms="searchStruk" placeholder="Cari No. Struk / Item..."
+                class="wr-search-field w-full py-1.5 border-0 bg-transparent text-xs font-bold outline-none focus:ring-0">
+             </label>
+
 
               <button
                 wire:click="exportExcel"
