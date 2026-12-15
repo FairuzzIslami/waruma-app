@@ -1,4 +1,4 @@
-<div class="fixed inset-0 z-50 {{ $this->showModalSatuan ? 'flex' : 'hidden' }} items-center justify-center bg-black/40 p-3 sm:p-4 font-body">
+<div class="wr-unified fixed inset-0 z-50 {{ $this->showModalSatuan ? 'flex' : 'hidden' }} items-center justify-center bg-black/40 p-3 sm:p-4 font-body">
     <div class="border-2.5 border-secondary rounded-2xl bg-white shadow-[6px_6px_0px_#232323] max-w-[95vw] w-[440px] max-h-[90vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-150">
 
         <!-- HEADER MODAL -->

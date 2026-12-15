@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="scroll-smooth">
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -12,7 +12,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles
 </head>
-<body x-data="{ openLogoutModal: false }" class="bg-[#f9f8f0] text-secondary font-headline antialiased min-h-screen flex flex-col">
+<body x-data="{ openLogoutModal: false }" class="wr-unified wr-admin-app bg-[#fbfaf7] text-secondary font-headline antialiased min-h-screen flex flex-col">
 
     {{-- NAVBAR APP --}}
     @include('partials.navbar-app')
@@ -35,7 +35,7 @@
     @livewireScripts
     <!-- JS TOGGLE SIDEBAR CONTROLLER -->
     <script>
-        document.addEventListener('DOMContentLoaded', () => {
+        function initSidebarToggle() {
             const sb = document.getElementById('sidebar'),
                   bd = document.getElementById('backdrop'),
                   texts = document.querySelectorAll('.sb-text'),
@@ -64,7 +64,10 @@
 
             if (closeBtn) closeBtn.onclick = () => toggleMobile(false);
             if (bd) bd.onclick = () => toggleMobile(false);
-        });
+        }
+
+        document.addEventListener('DOMContentLoaded', initSidebarToggle);
+        document.addEventListener('livewire:navigated', initSidebarToggle);
     </script>
 </body>
 </html>

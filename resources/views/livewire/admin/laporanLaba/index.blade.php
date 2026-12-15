@@ -1,4 +1,4 @@
-<div class="font-body">
+<div class="wr-unified font-body">
     <!-- MODAL POPUP OPERASIONAL TERPISAH -->
     @include('livewire.admin.laporanLaba.modal-operasional')
 

@@ -1,4 +1,13 @@
-<div class="bg-[#faf9f6] text-[#1a1a1a] antialiased min-h-screen flex flex-col font-sans">
+<div x-data
+    @scroll-katalog-top.window="$nextTick(() => {
+        const target = document.getElementById('katalog-atas');
+        if (target && target.getBoundingClientRect().top < 0) {
+            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } else if (!target && window.scrollY > 0) {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    })"
+    class="wr-unified bg-[#faf9f6] text-[#1a1a1a] antialiased min-h-screen flex flex-col font-sans">
 
   <!-- HERO SECTION -->
   <section class="relative overflow-hidden bg-[#f3f1ee] py-7 border-b-2 border-hitam">

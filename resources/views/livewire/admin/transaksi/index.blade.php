@@ -1,4 +1,4 @@
-<div x-data="{ modalSukses: false }"
+<div class="wr-unified" x-data="{ modalSukses: false }"
      x-on:buka-modal-sukses.window="modalSukses = true"
      x-on:tutup-modal-sukses.window="modalSukses = false">
 

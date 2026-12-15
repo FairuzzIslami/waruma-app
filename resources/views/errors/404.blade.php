@@ -6,7 +6,7 @@
     <title>404 - Halaman Tidak Ditemukan | WARUMA</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="bg-[#FBFAF7] font-body min-h-screen flex items-center justify-center p-4 selection:bg-primary selection:text-secondary">
+<body class="wr-unified bg-[#FBFAF7] font-body min-h-screen flex items-center justify-center p-4 selection:bg-primary selection:text-secondary">
 
     <!-- CONTAINER PRINCIPAL -->
     <div class="max-w-md w-full bg-white border-2.5 border-secondary rounded-3xl shadow-[8px_8px_0px_#232323] overflow-hidden text-center p-6 sm:p-8 animate-in fade-in zoom-in-95 duration-200 relative">

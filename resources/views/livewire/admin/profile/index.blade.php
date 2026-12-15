@@ -1,4 +1,4 @@
-<div class="space-y-6" x-data="{ showFotoModal: false }">
+<div class="wr-unified space-y-6" x-data="{ showFotoModal: false }">
 
     {{-- HEADER PAGE --}}
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b-2 border-secondary pb-4">

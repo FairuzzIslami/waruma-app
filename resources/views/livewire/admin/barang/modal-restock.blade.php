@@ -1,5 +1,5 @@
 @if($showModalRestock)
-<div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 font-body">
+<div class="wr-unified fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 font-body">
     <div class="w-full max-w-md bg-white border-2 border-secondary rounded-2xl shadow-[6px_6px_0px_#232323] overflow-hidden">
         <!-- HEADER MODAL -->
         <div class="flex items-center justify-between px-5 py-3.5 bg-primary border-b-2 border-secondary">

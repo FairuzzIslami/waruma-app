@@ -1,4 +1,4 @@
-<div class="max-w-2xl mx-auto space-y-6">
+<div class="wr-unified max-w-2xl mx-auto space-y-6">
 
     <div class="flex items-center justify-between border-b-2 border-secondary pb-4">
         <div>

@@ -1,4 +1,4 @@
-<div class="font-body">
+<div class="wr-unified font-body">
     <main class="flex-1 min-w-0 p-3 sm:p-5 md:p-6 space-y-4">
 
       <!-- HEADER SIMPEL -->

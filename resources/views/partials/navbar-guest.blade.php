@@ -31,7 +31,7 @@
             </div>
 
             <div class="flex items-center gap-3">
-                <a href="/login"
+                <a href="{{ route('login') }}"
                     class="hidden sm:inline-flex items-center justify-center bg-primary text-secondary font-headline font-bold text-xs sm:text-sm px-4 sm:px-5 py-2 sm:py-2.5 rounded-xl border-2 border-secondary shadow-[3px_3px_0px_0px_rgba(35,35,35,1)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[1px_1px_0px_0px_rgba(35,35,35,1)] active:scale-95 transition-all duration-150">
                     Login Admin
                 </a>
@@ -59,7 +59,7 @@
         <a href="#produk" class="mobile-link block font-headline font-bold text-base text-secondary py-2 border-b border-slate-200 hover:text-amber-600 hover:translate-x-1 transition-all duration-200">Produk</a>
         <a href="#kontak" class="mobile-link block font-headline font-bold text-base text-secondary py-2 border-b border-slate-200 hover:text-amber-600 hover:translate-x-1 transition-all duration-200">Kontak</a>
         <div class="pt-2 sm:hidden">
-            <a href="/login" class="w-full inline-flex items-center justify-center bg-primary text-secondary font-headline font-bold text-sm py-2.5 rounded-xl border-2 border-secondary shadow-[3px_3px_0px_0px_rgba(35,35,35,1)] active:scale-95 transition-all">
+            <a href="{{ route('login') }}" class="w-full inline-flex items-center justify-center bg-primary text-secondary font-headline font-bold text-sm py-2.5 rounded-xl border-2 border-secondary shadow-[3px_3px_0px_0px_rgba(35,35,35,1)] active:scale-95 transition-all">
                 Login Admin
             </a>
         </div>

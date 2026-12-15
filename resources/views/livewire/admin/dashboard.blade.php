@@ -1,4 +1,4 @@
-<div class="font-body">
+<div class="wr-unified font-body">
 
   <!-- MAIN CONTAINER DASHBOARD KASIR -->
   <main class="flex-1 min-w-0 p-3 sm:p-5 md:p-6 space-y-5">

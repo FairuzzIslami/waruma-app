@@ -7,7 +7,6 @@
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
 
     <title>{{ $title ?? 'WaruMa' }}</title>
-   <link rel="icon" type="image/svg+xml" href="{{ asset('assets/images/logoWaruma.svg') }}">
 
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -19,7 +18,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
-<body class="font-sans antialiased bg-white text-gray-900 min-h-screen flex flex-col" style="zoom: 90%;">
+<body class="wr-unified font-sans antialiased bg-white text-gray-900 min-h-screen flex flex-col">
 
     {{-- navbar (Sembunyikan di halaman login dan katalog publik) --}}
     @unless (request()->routeIs('login') || request()->routeIs('katalog.publik'))

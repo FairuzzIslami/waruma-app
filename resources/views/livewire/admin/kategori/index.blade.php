@@ -1,4 +1,4 @@
-<div>
+<div class="wr-unified">
     <div class="space-y-4 font-body">
 
         <!-- HEADER HALAMAN -->

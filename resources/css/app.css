@@ -2,120 +2,940 @@
 @tailwind components;
 @tailwind utilities;
 
+html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem;
+}
+
+body {
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+}
+
+html,
+body,
+.chip-scroll,
+.overflow-x-auto,
+.overflow-y-auto {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(35 35 35 / 0.22) transparent;
+}
+
+html::-webkit-scrollbar,
+.overflow-x-auto::-webkit-scrollbar,
+.overflow-y-auto::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+html::-webkit-scrollbar-track,
+.overflow-x-auto::-webkit-scrollbar-track,
+.overflow-y-auto::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+html::-webkit-scrollbar-thumb,
+.overflow-x-auto::-webkit-scrollbar-thumb,
+.overflow-y-auto::-webkit-scrollbar-thumb {
+    border: 2px solid transparent;
+    border-radius: 999px;
+    background: rgb(35 35 35 / 0.22);
+    background-clip: padding-box;
+}
+
 @layer utilities {
-  /* Mapping Warna Custom WaruMa dari HTML */
-  .border-hitam { border-color: #1a1a1a; }
-  .bg-hitam { background-color: #1a1a1a; }
-  .text-hitam { color: #1a1a1a; }
+    /* Mapping Warna Custom WaruMa dari HTML */
+    .border-hitam {
+        border-color: #1a1a1a;
+    }
+    .bg-hitam {
+        background-color: #1a1a1a;
+    }
+    .text-hitam {
+        color: #1a1a1a;
+    }
 
-  .bg-kuning { background-color: #f5b50a; }
-  .bg-kuning-muda { background-color: #fff6dc; }
-  .text-cokelat { color: #7a5a00; }
+    .bg-kuning {
+        background-color: #f5b50a;
+    }
+    .bg-kuning-muda {
+        background-color: #fff6dc;
+    }
+    .text-cokelat {
+        color: #7a5a00;
+    }
 
-  .bg-abu { background-color: #f1f1f1; }
+    .bg-abu {
+        background-color: #f1f1f1;
+    }
 
-  .bg-hijau-muda { background-color: #e3f5e8; }
-  .border-hijau { border-color: #1f7a3d; }
-  .text-hijau { color: #1f7a3d; }
+    .bg-hijau-muda {
+        background-color: #e3f5e8;
+    }
+    .border-hijau {
+        border-color: #1f7a3d;
+    }
+    .text-hijau {
+        color: #1f7a3d;
+    }
 
-  .bg-merah { background-color: #dc2626; }
-  .bg-merah-muda { background-color: #fee2e2; }
-  .text-merah { color: #dc2626; }
+    .bg-merah {
+        background-color: #dc2626;
+    }
+    .bg-merah-muda {
+        background-color: #fee2e2;
+    }
+    .text-merah {
+        color: #dc2626;
+    }
 }
 
 /* Custom Neobrutalism Style WaruMa */
 @layer components {
-  .sidebar-transition {
-    transition: width 0.25s ease, transform 0.25s ease;
-  }
+    .sidebar-transition {
+        transition:
+            width 0.25s ease,
+            transform 0.25s ease;
+    }
 
-  .kartu {
-    background-color: #ffffff;
-    border: 2px solid #1a1a1a;
-    border-radius: 16px;
-    box-shadow: 4px 4px 0px #1a1a1a;
-  }
+    .kartu {
+        background-color: #ffffff;
+        border: 2px solid #1a1a1a;
+        border-radius: 16px;
+        box-shadow: 4px 4px 0px #1a1a1a;
+    }
 
-  .neo-box {
-    background-color: #ffffff;
-    border: 3px solid #1a1a1a;
-    border-radius: 16px;
-    box-shadow: 6px 6px 0px #1a1a1a;
-  }
+    .neo-box {
+        background-color: #ffffff;
+        border: 3px solid #1a1a1a;
+        border-radius: 16px;
+        box-shadow: 6px 6px 0px #1a1a1a;
+    }
 
-  .neo {
-    border: 2px solid #1a1a1a;
-    box-shadow: 4px 4px 0 #1a1a1a;
-  }
+    .neo {
+        border: 2px solid #1a1a1a;
+        box-shadow: 4px 4px 0 #1a1a1a;
+    }
 
-  .neo-sm {
-    border: 2px solid #1a1a1a;
-    box-shadow: 2px 2px 0 #1a1a1a;
-  }
+    .neo-sm {
+        border: 2px solid #1a1a1a;
+        box-shadow: 2px 2px 0 #1a1a1a;
+    }
 
-  .neo-danger {
-    border: 2px solid #b8473a;
-    box-shadow: 4px 4px 0 #b8473a;
-  }
+    .neo-danger {
+        border: 2px solid #b8473a;
+        box-shadow: 4px 4px 0 #b8473a;
+    }
 
-  .btn-brutal {
-    border: 2px solid #1a1a1a;
-    box-shadow: 2px 2px 0px #1a1a1a;
-    transition: all 0.1s ease;
-  }
+    .btn-brutal {
+        border: 2px solid #1a1a1a;
+        box-shadow: 2px 2px 0px #1a1a1a;
+        transition: all 0.1s ease;
+    }
 
-  .btn-brutal:hover {
-    transform: translate(-1px, -1px);
-  }
+    .btn-brutal:hover {
+        transform: translate(-1px, -1px);
+    }
 
-  .btn-brutal:active {
-    transform: translate(1px, 1px);
-    box-shadow: 0px 0px 0px #1a1a1a;
-  }
+    .btn-brutal:active {
+        transform: translate(1px, 1px);
+        box-shadow: 0px 0px 0px #1a1a1a;
+    }
 
-  .chip-scroll::-webkit-scrollbar {
-    display: none;
-  }
-  .chip-scroll {
-    -ms-overflow-style: none;
-    scrollbar-width: none;
-  }
+    .chip-scroll::-webkit-scrollbar {
+        display: none;
+    }
+    .chip-scroll {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+    }
 
-  .label {
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: .05em;
-    color: rgba(27, 27, 27, .6);
-  }
+    .label {
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        color: rgba(27, 27, 27, 0.6);
+    }
 
-  .foot {
-    border-top: 2px solid #1a1a1a;
-    padding: 8px 16px;
-    font-size: 11px;
-    font-weight: 700;
-  }
+    .foot {
+        border-top: 2px solid #1a1a1a;
+        padding: 8px 16px;
+        font-size: 11px;
+        font-weight: 700;
+    }
 
-  .field {
-    width: 100%;
-    border: 2px solid #1a1a1a;
-    border-radius: 8px;
-    padding: 8px 12px;
-    font-size: 13px;
-    font-weight: 600;
-    background: #fff;
-  }
+    .field {
+        width: 100%;
+        border: 2px solid #1a1a1a;
+        border-radius: 8px;
+        padding: 8px 12px;
+        font-size: 13px;
+        font-weight: 600;
+        background: #fff;
+    }
 
-  .field:focus {
-    outline: none;
-    border-color: #1a1a1a;
-    box-shadow: 0 0 0 2px #ebba40;
-  }
+    .field:focus {
+        outline: none;
+        border-color: #1a1a1a;
+        box-shadow: 0 0 0 2px #ebba40;
+    }
 }
 
 @keyframes modalPop {
-  0% { opacity: 0; transform: scale(0.92) translateY(8px); }
-  100% { opacity: 1; transform: scale(1) translateY(0); }
+    0% {
+        opacity: 0;
+        transform: scale(0.92) translateY(8px);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
 }
 .animate-pop {
-  animation: modalPop 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    animation: modalPop 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* =====================================================================
+   WaruMa — Welcome page modern (dipakai bersama oleh 3 varian desain)
+   Tempel di bawah isi resources/css/app.css (setelah @tailwind ...).
+   Palet TIDAK diubah: primary #F6B90E, secondary #232323,
+   tertiary #FBF1CF, neutral-custom #FBFAF7.
+
+   Teknik dari Modern Web Guidance (Chrome):
+   - color-mix() untuk tint/shade        - text-wrap: balance / pretty
+   - scroll-driven animation (view/scroll) - container queries
+   - fluid type dengan clamp()           - prefers-reduced-motion
+   ===================================================================== */
+
+:root {
+    --wr-primary: #f6b90e;
+    --wr-ink: #232323;
+    --wr-cream: #fbf1cf;
+    --wr-paper: #fbfaf7;
+
+    /* Tint & shade turunan dari palet yang sama (bukan warna baru) */
+    --wr-primary-soft: color-mix(in oklab, var(--wr-primary), white 80%);
+    --wr-primary-deep: color-mix(in oklab, var(--wr-primary), black 22%);
+    --wr-ink-2: color-mix(in oklab, var(--wr-ink), white 8%);
+    --wr-line: color-mix(in oklab, var(--wr-ink), transparent 88%);
+    --wr-line-strong: color-mix(in oklab, var(--wr-ink), transparent 70%);
+
+    /* Bayangan berlapis: lembut, bukan offset keras */
+    --wr-shadow-sm:
+        0 1px 1px rgb(35 35 35 / 0.04), 0 2px 4px rgb(35 35 35 / 0.05),
+        0 6px 12px rgb(35 35 35 / 0.05);
+    --wr-shadow-md:
+        0 1px 2px rgb(35 35 35 / 0.05), 0 4px 8px rgb(35 35 35 / 0.06),
+        0 14px 28px rgb(35 35 35 / 0.08);
+    --wr-shadow-lg:
+        0 2px 4px rgb(35 35 35 / 0.05), 0 8px 16px rgb(35 35 35 / 0.07),
+        0 28px 56px rgb(35 35 35 / 0.12);
+
+    /* Interpolasi gradien in oklab (dengan fallback untuk browser lama) */
+    --wr-in-oklab: ;
+}
+@supports (background: linear-gradient(in oklab, white, black)) {
+    :root {
+        --wr-in-oklab: in oklab;
+    }
+}
+
+/* ---------- Animasi (didefinisikan di luar @layer) ---------- */
+@keyframes wr-reveal {
+    from {
+        opacity: 0;
+        translate: 0 1.5rem;
+    }
+}
+@keyframes wr-grow {
+    from {
+        scale: 0.1 1;
+    }
+    to {
+        scale: 1 1;
+    }
+}
+@keyframes wr-marquee {
+    to {
+        translate: -50% 0;
+    }
+}
+@keyframes wr-float {
+    50% {
+        translate: 0 -8px;
+    }
+}
+@keyframes wr-drift {
+    to {
+        translate: 0 -2.5rem;
+    }
+}
+
+@layer components {
+    /* ---------- Tipografi fluid (clamp + text-wrap) ---------- */
+    .wr-display {
+        font-size: clamp(2.5rem, 1.2rem + 5.2vw, 4.75rem);
+        line-height: 1.04;
+        letter-spacing: -0.025em;
+        text-wrap: balance;
+    }
+    .wr-display-xl {
+        font-size: clamp(3.25rem, 1rem + 9vw, 8rem);
+        line-height: 0.92;
+        letter-spacing: -0.04em;
+        text-wrap: balance;
+    }
+    .wr-display-md {
+        font-size: clamp(2rem, 1rem + 3.4vw, 3.5rem);
+        line-height: 1.08;
+        letter-spacing: -0.025em;
+        text-wrap: balance;
+    }
+    .wr-title {
+        font-size: clamp(1.75rem, 1.1rem + 2.2vw, 2.75rem);
+        line-height: 1.1;
+        letter-spacing: -0.02em;
+        text-wrap: balance;
+    }
+    .wr-lead {
+        font-size: clamp(1.0625rem, 0.95rem + 0.5vw, 1.25rem);
+        line-height: 1.6;
+        text-wrap: pretty;
+    }
+    .wr-prose {
+        line-height: 1.7;
+        text-wrap: pretty;
+        max-inline-size: 65ch;
+    }
+    .wr-num {
+        font-variant-numeric: tabular-nums;
+    }
+
+    /* Penanda stabilo di belakang kata "Waruma" */
+    .wr-marker {
+        background: linear-gradient(
+            transparent 56%,
+            var(--wr-primary) 56% 90%,
+            transparent 90%
+        );
+        padding-inline: 0.12em;
+        -webkit-box-decoration-break: clone;
+        box-decoration-break: clone;
+    }
+
+    /* ---------- Bayangan & permukaan ---------- */
+    .wr-shadow-sm {
+        box-shadow: var(--wr-shadow-sm);
+    }
+    .wr-shadow-md {
+        box-shadow: var(--wr-shadow-md);
+    }
+    .wr-shadow-lg {
+        box-shadow: var(--wr-shadow-lg);
+    }
+
+    .wr-glow {
+        background:
+            radial-gradient(
+                var(--wr-in-oklab) 48rem 26rem at 88% -8%,
+                color-mix(in oklab, var(--wr-primary), transparent 62%),
+                transparent 62%
+            ),
+            radial-gradient(
+                var(--wr-in-oklab) 36rem 22rem at -8% 108%,
+                var(--wr-cream),
+                transparent 62%
+            ),
+            var(--wr-paper);
+    }
+
+    /* Pola titik dari gradien (tanpa gambar) */
+    .wr-dots {
+        background-image: radial-gradient(
+            circle,
+            color-mix(in oklab, var(--wr-ink), transparent 80%) 1.2px,
+            transparent 1.7px
+        );
+        background-size: 18px 18px;
+    }
+    .wr-dots-ink {
+        background-image: radial-gradient(
+            circle,
+            color-mix(in oklab, var(--wr-ink), transparent 86%) 1.4px,
+            transparent 1.9px
+        );
+        background-size: 20px 20px;
+    }
+    .wr-grid-lines {
+        background-image:
+            linear-gradient(
+                to right,
+                rgb(255 255 255 / 0.06) 1px,
+                transparent 1px
+            ),
+            linear-gradient(
+                to bottom,
+                rgb(255 255 255 / 0.06) 1px,
+                transparent 1px
+            );
+        background-size: 48px 48px;
+        mask-image: radial-gradient(
+            70% 80% at 70% 30%,
+            #000 30%,
+            transparent 75%
+        );
+    }
+
+    /* ---------- Tombol ---------- */
+    .wr-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        font-family: Poppins, sans-serif;
+        font-weight: 700;
+        font-size: 0.875rem;
+        line-height: 1;
+        padding: 0.95rem 1.5rem;
+        border-radius: 999px;
+        transition:
+            translate 0.2s,
+            box-shadow 0.2s,
+            background-color 0.2s,
+            color 0.2s;
+    }
+    .wr-btn:focus-visible,
+    .wr-focus:focus-visible {
+        outline: 3px solid var(--wr-ink);
+        outline-offset: 3px;
+    }
+    .wr-on-dark .wr-btn:focus-visible,
+    .wr-on-dark .wr-focus:focus-visible {
+        outline-color: var(--wr-primary);
+    }
+    .wr-btn:active {
+        translate: 0 1px;
+    }
+
+    .wr-btn-primary {
+        background: var(--wr-primary);
+        color: var(--wr-ink);
+        box-shadow:
+            0 1px 0 rgb(255 255 255 / 0.5) inset,
+            var(--wr-shadow-sm);
+    }
+    .wr-btn-primary:hover {
+        background: color-mix(in oklab, var(--wr-primary), white 14%);
+        box-shadow: var(--wr-shadow-md);
+    }
+    .wr-btn-ink {
+        background: var(--wr-ink);
+        color: #fff;
+        box-shadow: var(--wr-shadow-sm);
+    }
+    .wr-btn-ink:hover {
+        background: var(--wr-ink-2);
+        box-shadow: var(--wr-shadow-md);
+    }
+    .wr-btn-ghost {
+        background: #fff;
+        color: var(--wr-ink);
+        box-shadow: inset 0 0 0 1.5px var(--wr-line-strong);
+    }
+    .wr-btn-ghost:hover {
+        background: var(--wr-cream);
+    }
+    .wr-btn-outline-light {
+        color: #fff;
+        box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.28);
+    }
+    .wr-btn-outline-light:hover {
+        background: rgb(255 255 255 / 0.08);
+    }
+
+    /* Varian "editorial": tetap membawa DNA border tebal, versi lebih rapi */
+    .wr-btn-edit {
+        border: 2px solid var(--wr-ink);
+        border-radius: 0.875rem;
+        box-shadow: 4px 4px 0 var(--wr-ink);
+    }
+    .wr-btn-edit:hover {
+        translate: 2px 2px;
+        box-shadow: 2px 2px 0 var(--wr-ink);
+    }
+    .wr-btn-edit:active {
+        translate: 4px 4px;
+        box-shadow: 0 0 0 var(--wr-ink);
+    }
+
+    /* ---------- Interaksi kartu (hanya perangkat dengan hover) ---------- */
+    .wr-lift {
+        transition:
+            translate 0.25s ease,
+            box-shadow 0.25s ease,
+            background-color 0.25s ease;
+    }
+    @media (hover: hover) {
+        .wr-lift:hover {
+            translate: 0 -4px;
+            box-shadow: var(--wr-shadow-lg);
+        }
+    }
+
+    /* ---------- Meter stok ---------- */
+    .wr-meter {
+        block-size: 0.375rem;
+        border-radius: 999px;
+        background: var(--wr-line);
+        overflow: hidden;
+    }
+    .wr-meter::after {
+        content: "";
+        display: block;
+        block-size: 100%;
+        inline-size: var(--p, 0%);
+        background: currentColor;
+        border-radius: inherit;
+    }
+
+    /* ---------- Container query: kartu produk menyesuaikan lebarnya sendiri ---------- */
+    .wr-pwrap {
+        container-type: inline-size;
+    }
+    .wr-price {
+        font-size: 1.125rem;
+    }
+    @container (min-width: 17rem) {
+        .wr-price {
+            font-size: 1.4rem;
+        }
+        .wr-pbody {
+            padding: 1.35rem;
+        }
+    }
+
+    /* ---------- Marquee kategori ---------- */
+    .wr-marquee {
+        overflow: hidden;
+        mask-image: linear-gradient(
+            to right,
+            transparent,
+            #000 8%,
+            #000 92%,
+            transparent
+        );
+    }
+    .wr-marquee-track {
+        display: flex;
+        inline-size: max-content;
+        animation: wr-marquee 42s linear infinite;
+    }
+    .wr-marquee:hover .wr-marquee-track {
+        animation-play-state: paused;
+    }
+
+    /* ---------- Rail produk (scroll-snap + indikator progres) ---------- */
+    .wr-rail-wrap {
+        timeline-scope: --wr-rail;
+    }
+    .wr-rail {
+        display: flex;
+        gap: 1.25rem;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        padding-block: 0.5rem 1.25rem;
+        scrollbar-width: none;
+        overscroll-behavior-x: contain;
+    }
+    .wr-rail::-webkit-scrollbar {
+        display: none;
+    }
+    .wr-rail > * {
+        flex: 0 0 min(80vw, 19rem);
+        scroll-snap-align: start;
+    }
+    .wr-rail-track {
+        display: none;
+        block-size: 4px;
+        border-radius: 999px;
+        background: var(--wr-line);
+        overflow: hidden;
+    }
+    .wr-rail-bar {
+        display: block;
+        block-size: 100%;
+        background: var(--wr-ink);
+        transform-origin: left;
+        border-radius: inherit;
+    }
+
+    /* Ubin kategori: fokus keyboard terlihat pada seluruh ubin */
+    .wr-tile:has(a:focus-visible) {
+        outline: 3px solid var(--wr-ink);
+        outline-offset: 3px;
+    }
+}
+
+/* ---------- Efek yang bergantung pada dukungan browser ---------- */
+@media (prefers-reduced-motion: no-preference) {
+    @supports ((animation-timeline: view()) and (animation-range: entry)) {
+        .wr-reveal {
+            animation: wr-reveal linear both;
+            animation-timeline: view(
+
+            ); /* setelah shorthand agar tidak ter-reset */
+            animation-range: entry 0% entry 32%;
+        }
+    }
+    .wr-floaty {
+        animation: wr-float 6s ease-in-out infinite;
+    }
+    /* Foto lingkaran bergeser pelan mengikuti scroll */
+    @supports (animation-timeline: scroll()) {
+        .wr-drift {
+            animation: wr-drift linear both;
+            animation-timeline: scroll(root);
+            animation-range: 0 60vh;
+        }
+    }
+}
+
+@supports (animation-timeline: scroll()) {
+    .wr-rail {
+        scroll-timeline: --wr-rail inline;
+    }
+    .wr-rail-track {
+        display: block;
+    }
+    .wr-rail-bar {
+        animation: wr-grow linear both;
+        animation-timeline: --wr-rail;
+    }
+}
+
+/* Desktop: 4 produk tampil penuh, rail + indikator hanya untuk HP/tablet */
+@media (min-width: 1024px) {
+    .wr-rail > * {
+        flex-basis: calc((100% - 3.75rem) / 4);
+    }
+    .wr-rail-track {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .wr-marquee-track {
+        animation: none;
+    }
+    .wr-lift,
+    .wr-btn {
+        transition: none;
+    }
+}
+
+/* WaruMa unified design: panduan visual yang sama untuk katalog, login, dan admin.
+   Aturan ini membawa palet serta permukaan lembut welcome ke seluruh antarmuka. */
+.wr-unified {
+    background: var(--wr-paper);
+    color: var(--wr-ink);
+}
+
+.wr-unified,
+.wr-unified button,
+.wr-unified input,
+.wr-unified textarea,
+.wr-unified select {
+    font-family: "Nunito Sans", Poppins, sans-serif;
+}
+
+.wr-unified h1,
+.wr-unified h2,
+.wr-unified h3,
+.wr-unified h4,
+.wr-unified h5,
+.wr-unified h6,
+.wr-unified .font-headline,
+.wr-unified .font-poppins {
+    font-family: Poppins, sans-serif;
+}
+
+.wr-unified .kartu,
+.wr-unified .neo-box,
+.wr-unified .neo,
+.wr-unified .neo-sm {
+    border: 1px solid var(--wr-line-strong);
+    border-radius: 1.25rem;
+    background: #fff;
+    box-shadow: var(--wr-shadow-sm);
+}
+
+.wr-unified .kartu:hover,
+.wr-unified .neo-box:hover,
+.wr-unified .neo:hover,
+.wr-unified .neo-sm:hover {
+    box-shadow: var(--wr-shadow-sm);
+    transform: none;
+}
+
+.wr-unified .neo-danger {
+    border: 1px solid #e5a29b;
+    border-radius: 1.25rem;
+    box-shadow: var(--wr-shadow-sm);
+}
+
+.wr-unified .btn-brutal,
+.wr-unified button.wr-btn-edit,
+.wr-unified a.wr-btn-edit {
+    border: 1px solid var(--wr-line-strong);
+    border-radius: 999px;
+    box-shadow: var(--wr-shadow-sm);
+}
+
+.wr-unified .btn-brutal:hover,
+.wr-unified button.wr-btn-edit:hover,
+.wr-unified a.wr-btn-edit:hover {
+    translate: 0 -1px;
+    box-shadow: var(--wr-shadow-md);
+}
+
+.wr-unified .btn-brutal:active,
+.wr-unified button.wr-btn-edit:active,
+.wr-unified a.wr-btn-edit:active {
+    translate: 0 1px;
+    box-shadow: var(--wr-shadow-sm);
+}
+
+.wr-unified .field,
+.wr-unified input:not([type="checkbox"]):not([type="radio"]),
+.wr-unified textarea,
+.wr-unified select {
+    border: 1px solid var(--wr-line-strong);
+    border-radius: 0.75rem;
+    background: #fff;
+    box-shadow: none;
+}
+
+.wr-unified input:focus,
+.wr-unified textarea:focus,
+.wr-unified select:focus,
+.wr-unified .field:focus {
+    border-color: color-mix(in oklab, var(--wr-primary), var(--wr-ink) 20%);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--wr-primary), transparent 72%);
+    outline: none;
+}
+
+.wr-unified .border-hitam {
+    border-color: var(--wr-line-strong) !important;
+}
+
+.wr-unified .bg-kuning {
+    background-color: var(--wr-primary);
+}
+
+.wr-unified .bg-kuning-muda,
+.wr-unified .bg-amber-50,
+.wr-unified .bg-amber-50\/60 {
+    background-color: var(--wr-cream) !important;
+}
+
+.wr-unified .text-cokelat {
+    color: var(--wr-primary-deep);
+}
+
+.wr-unified .chip,
+.wr-unified [wire\:click] {
+    transition:
+        background-color 0.2s ease,
+        box-shadow 0.2s ease,
+        transform 0.2s ease;
+}
+
+body.wr-unified > nav,
+body.wr-unified > footer {
+    background: color-mix(in oklab, var(--wr-paper), white 55%);
+    border-color: var(--wr-line) !important;
+}
+
+body.wr-unified > nav {
+    box-shadow: 0 1px 0 var(--wr-line);
+}
+
+.wr-unified .chip-scroll {
+    scrollbar-width: none;
+}
+
+.wr-admin-app header {
+    background: rgb(255 255 255 / 0.94);
+    border-bottom: 1px solid var(--wr-line);
+    backdrop-filter: blur(12px);
+}
+
+.wr-admin-app aside {
+    background: #fff;
+    border-right: 1px solid var(--wr-line);
+}
+
+.wr-admin-app aside .nav-link {
+    border-radius: 0.875rem;
+}
+
+.wr-admin-app aside [class*="border-2"] {
+    border-width: 1px;
+}
+
+@media (max-width: 639px) {
+    .wr-unified .kartu,
+    .wr-unified .neo,
+    .wr-unified .neo-box,
+    .wr-unified .neo-sm {
+        border-radius: 1rem;
+    }
+}
+
+/* Interaksi yang dibedakan: tombol, kartu, dan link punya perilaku masing-masing.
+   Modal, field form, ikon, dan tabel tetap tenang agar tidak terasa berlebihan. */
+.wr-unified a,
+.wr-unified button,
+.wr-unified [role="button"],
+.wr-unified .kartu,
+.wr-unified .card,
+.wr-unified article,
+.wr-unified input,
+.wr-unified textarea,
+.wr-unified select {
+    transition:
+        transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1),
+        background-color 180ms ease,
+        border-color 180ms ease,
+        color 180ms ease,
+        opacity 180ms ease;
+}
+
+.wr-unified [class*="shadow-["] {
+    box-shadow: var(--wr-shadow-sm) !important;
+}
+
+.wr-unified [class*="border-2"][class*="border-secondary"],
+.wr-unified [class*="border-hitam"] {
+    border-width: 1px;
+    border-color: var(--wr-line-strong);
+}
+
+.wr-unified .wr-smooth-button,
+.wr-unified .btn-brutal,
+.wr-unified a.wr-btn {
+    box-shadow: var(--wr-shadow-sm);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .wr-unified .wr-smooth-button:hover,
+    .wr-unified .btn-brutal:hover,
+    .wr-unified a.wr-btn:hover {
+        transform: translateY(-1px);
+        box-shadow: var(--wr-shadow-md);
+    }
+
+    .wr-unified .wr-smooth-button:active,
+    .wr-unified .btn-brutal:active,
+    .wr-unified a.wr-btn:active {
+        transform: translateY(0) scale(0.99);
+        box-shadow: var(--wr-shadow-sm) !important;
+    }
+
+    .wr-unified .kartu:hover,
+    .wr-unified .card:hover,
+    .wr-unified article.wr-lift:hover,
+    .wr-unified article.card:hover {
+        transform: none;
+        box-shadow: var(--wr-shadow-sm) !important;
+    }
+}
+
+.wr-unified a:focus-visible,
+.wr-unified button:focus-visible,
+.wr-unified input:focus-visible,
+.wr-unified textarea:focus-visible,
+.wr-unified select:focus-visible,
+.wr-unified [role="button"]:focus-visible {
+    outline: 3px solid var(--wr-primary);
+    outline-offset: 3px;
+}
+
+/* Permukaan kartu dan catalog mengikuti welcome, bukan neobrutal lama */
+.wr-unified .kartu,
+.wr-unified .card,
+.wr-unified article {
+    border-radius: 1.25rem;
+    border-color: var(--wr-line) !important;
+}
+
+.wr-unified .kartu,
+.wr-unified .card {
+    background: #fff;
+    box-shadow: var(--wr-shadow-sm);
+}
+
+.wr-unified .kartu .kartu,
+.wr-unified .card .card {
+    box-shadow: none;
+}
+
+.wr-unified .bg-neutral-custom,
+.wr-unified .bg-white {
+    background-image: none;
+}
+
+/* Dashboard & halaman admin: soft modern dengan aksen krem-kuning yang konsisten. */
+.wr-admin-app main {
+    background:
+        radial-gradient(circle at 1px 1px, rgb(35 35 35 / 0.055) 1px, transparent 1.25px),
+        var(--wr-paper);
+    background-size: 22px 22px;
+}
+
+.wr-admin-app .kartu,
+.wr-admin-app header.kartu,
+.wr-admin-app section.kartu,
+.wr-admin-app div.kartu {
+    border: 1px solid var(--wr-line);
+    box-shadow: var(--wr-shadow-sm);
+}
+
+.wr-admin-app header.kartu {
+    background:
+        linear-gradient(135deg, rgb(251 241 207 / 0.72), rgb(255 255 255 / 0.96));
+}
+
+.wr-admin-app main > section:first-child,
+.wr-admin-app main > header:first-child {
+    position: relative;
+}
+
+.wr-admin-app main section.grid > .kartu:nth-child(1) {
+    border-top: 3px solid var(--wr-primary);
+}
+
+.wr-admin-app main section.grid > .kartu:nth-child(2) {
+    border-top: 3px solid #4ade80;
+}
+
+.wr-admin-app main section.grid > .kartu:nth-child(3) {
+    border-top: 3px solid #f59e0b;
+}
+
+.wr-admin-app main section.grid > .kartu:nth-child(4) {
+    border-top: 3px solid #fb7185;
+}
+
+.wr-admin-app .kartu [class*="border-b-2"] {
+    border-bottom-width: 1px;
+    border-color: var(--wr-line);
+}
+
+.wr-admin-app .kartu [class*="rounded-xl"][class*="border-2"],
+.wr-admin-app .kartu [class*="rounded-lg"][class*="border-2"] {
+    border-width: 1px;
+    border-color: var(--wr-line);
+    box-shadow: none;
 }
