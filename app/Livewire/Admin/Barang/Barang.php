@@ -147,7 +147,7 @@ class Barang extends Component
             'harga_beli'         => 'required',
             'harga_jual'         => 'required',
             'min_stok'           => 'required|integer|min:1',
-            'stok'               => 'required|integer|min:1',
+            'stok'               => $this->isEditMode ? 'nullable' : 'required|integer|min:1',
             'tanggal_kadaluarsa' => 'nullable|date|after_or_equal:today',
             'foto'               => $this->isEditMode ? 'nullable|image|max:2048' : 'required|image|max:2048',
         ];
@@ -183,7 +183,7 @@ class Barang extends Component
                     $validator->errors()->add('harga_jual', 'Harga jual harus lebih besar dari harga beli (modal)!');
                 }
 
-                if ((int) $this->stok >= 1 && (int) $this->min_stok >= 1 && (int)$this->stok < (int) $this->min_stok) {
+                if (!$this->isEditMode && (int) $this->stok >= 1 && (int) $this->min_stok >= 1 && (int)$this->stok < (int) $this->min_stok) {
                     $validator->errors()->add('stok', 'Stok tidak boleh lebih kecil dari batas minimum stok!');
                 }
             });
@@ -199,6 +199,9 @@ class Barang extends Component
 
         DB::transaction(function () use ($hargaBeli, $hargaJual, $fotoPath) {
             $isNew = !$this->isEditMode;
+            $existingBarang = $isNew
+                ? null
+                : BarangModel::lockForUpdate()->findOrFail($this->barangId);
 
             $barang = BarangModel::updateOrCreate(
                 ['id' => $this->barangId],
@@ -209,7 +212,7 @@ class Barang extends Component
                     'satuan_id'          => $this->satuan_id,
                     'harga_beli'         => $hargaBeli,
                     'harga_jual'         => $hargaJual,
-                    'stok'               => (int) $this->stok,
+                    'stok'               => $existingBarang ? $existingBarang->stok : (int) $this->stok,
                     'min_stok'           => (int) $this->min_stok,
                     'tanggal_kadaluarsa' => $this->tanggal_kadaluarsa ?: null,
                     'foto'               => $fotoPath,

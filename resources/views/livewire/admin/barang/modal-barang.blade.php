@@ -144,11 +144,18 @@
                 <!-- STOK AWAL & BATAS MINIMUM STOK -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-[10px] font-extrabold text-secondary uppercase tracking-wider mb-1 font-headline">STOK AWAL</label>
-                        <input type="number" wire:model="stok" placeholder="0" class="w-full px-3.5 py-2.5 text-xs bg-white border-2 @error('stok') border-red-600 text-red-600 @else border-secondary text-slate-700 @enderror rounded-2xl font-black outline-none shadow-[3px_3px_0px_#232323]" />
-                        @error('stok')
-                            <p class="text-[11px] font-extrabold text-red-600 mt-1 leading-tight">{{ $message }}</p>
-                        @enderror
+                        <label class="block text-[10px] font-extrabold text-secondary uppercase tracking-wider mb-1 font-headline">
+                            {{ $isEditMode ? 'Stok Saat Ini (Terkunci)' : 'Stok Awal *' }}
+                        </label>
+                        @if ($isEditMode)
+                            <input type="number" value="{{ $stok }}" disabled readonly class="w-full px-3.5 py-2.5 text-xs bg-gray-100 text-gray-500 border-2 border-gray-300 cursor-not-allowed rounded-2xl font-black outline-none" />
+                            <p class="text-[11px] font-semibold text-gray-500 mt-1 leading-tight">* Stok tidak dapat diubah di sini. Gunakan tombol Restock untuk menambah stok.</p>
+                        @else
+                            <input type="number" wire:model="stok" placeholder="0" class="w-full px-3.5 py-2.5 text-xs bg-white border-2 @error('stok') border-red-600 text-red-600 @else border-secondary text-slate-700 @enderror rounded-2xl font-black outline-none shadow-[3px_3px_0px_#232323]" />
+                            @error('stok')
+                                <p class="text-[11px] font-extrabold text-red-600 mt-1 leading-tight">{{ $message }}</p>
+                            @enderror
+                        @endif
                     </div>
 
                     <div>
