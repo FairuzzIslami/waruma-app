@@ -45,8 +45,8 @@ class Satuan extends Component
     public function updatedSelectAll($value)
     {
         if ($value) {
-            $this->selectedSatuan = $this->getQuery()
-                ->paginate(10)
+            $this->selectedSatuan = $this->getQuery(false)
+                ->forPage($this->getPage(), 10)
                 ->pluck('id')
                 ->map(fn($id) => (string) $id)
                 ->toArray();
@@ -57,8 +57,8 @@ class Satuan extends Component
 
     public function updatedSelectedSatuan()
     {
-        $currentIds = $this->getQuery()
-            ->paginate(10)
+        $currentIds = $this->getQuery(false)
+            ->forPage($this->getPage(), 10)
             ->pluck('id')
             ->map(fn($id) => (string) $id)
             ->toArray();
@@ -166,13 +166,15 @@ class Satuan extends Component
         $this->resetValidation();
     }
 
-    private function getQuery()
+    private function getQuery(bool $withCount = true)
     {
-        return SatuanModel::withCount('barang')
+        $query = SatuanModel::query()
             ->when($this->search, function ($q) {
                 $q->where('nama_satuan', 'like', '%' . $this->search . '%');
             })
             ->orderBy('id', 'desc');
+
+        return $withCount ? $query->withCount('barang') : $query;
     }
 
     public function render()

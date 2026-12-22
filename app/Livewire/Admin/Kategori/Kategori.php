@@ -65,8 +65,7 @@ class Kategori extends Component
 
     private function getDisplayedKategoriIds(): array
     {
-        return $this->getParentQuery()
-            ->paginate(10)
+        return $this->kategoriPage
             ->getCollection()
             ->flatMap(function ($parent) {
                 $ids = [(string) $parent->id];
@@ -266,6 +265,11 @@ class Kategori extends Component
             ->orderBy('nama_kategori');
     }
 
+    public function getKategoriPageProperty()
+    {
+        return $this->getParentQuery()->paginate(10);
+    }
+
     public function render()
     {
         // Hanya ambil kategori induk saja (parent_id IS NULL)
@@ -277,7 +281,7 @@ class Kategori extends Component
             ->get();
 
         return view('livewire.admin.kategori.index', [
-            'kategoriList'  => $this->getParentQuery()->paginate(10),
+            'kategoriList'  => $this->kategoriPage,
             'parentOptions' => $parentOptions,
             'totalKategori' => KategoriModel::count(),
         ]);

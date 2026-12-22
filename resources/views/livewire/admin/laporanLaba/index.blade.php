@@ -311,7 +311,7 @@
                 @forelse($transaksiList as $trx)
                   @php
                     $hargaJual = $trx->total_harga;
-                    $totalHpp  = $trx->detailTransaksi->sum(fn($dt) => ($dt->harga_beli ?? 0) * $dt->jumlah);
+                    $totalHpp  = $trx->total_hpp ?? 0;
                     $labaTrx   = $hargaJual - $totalHpp;
                     $persen    = $hargaJual > 0 ? ($labaTrx / $hargaJual) * 100 : 0;
                     $isTrxRugi = $labaTrx < 0;

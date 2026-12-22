@@ -240,6 +240,7 @@ class Transaksi extends Component
 
                 ksort($cart);
                 $barangs = Barang::whereIn('id', array_keys($cart))
+                    ->select('id', 'nama_barang', 'stok', 'harga_jual', 'harga_beli')
                     ->orderBy('id')
                     ->lockForUpdate()
                     ->get()
@@ -298,7 +299,11 @@ class Transaksi extends Component
             return;
         }
 
-        $this->transaksiSelesai = $transaksi->load('detailTransaksi.barang');
+        $this->transaksiSelesai = $transaksi->load([
+            'user:id,username',
+            'detailTransaksi:id,transaksi_id,barang_id,jumlah,harga_satuan,subtotal',
+            'detailTransaksi.barang:id,nama_barang',
+        ]);
         $this->dispatch('buka-modal-sukses');
     }
 
@@ -313,7 +318,22 @@ class Transaksi extends Component
     // Menyaring katalog barang di halaman kasir berdasarkan kategori 2 tingkat dan kata kunci pencarian
     private function getBarangQuery()
     {
-        return Barang::with(['kategori', 'satuan'])
+        return Barang::query()
+            ->select([
+                'id',
+                'nama_barang',
+                'kode_barang',
+                'foto',
+                'harga_jual',
+                'stok',
+                'min_stok',
+                'kategori_id',
+                'satuan_id',
+            ])
+            ->with([
+                'kategori:id,nama_kategori',
+                'satuan:id,nama_satuan',
+            ])
             ->when($this->kategoriAktif !== 'semua', function ($q) {
                 if ($this->subKategoriAktif !== 'semua') {
                     $q->where('kategori_id', $this->subKategoriAktif);
@@ -335,7 +355,11 @@ class Transaksi extends Component
     // Mengirim daftar katalog barang (9 per halaman) dan daftar kategori 2 tingkat ke tampilan kasir
     public function render()
     {
-        $kategoris = Kategori::with(['children' => fn($q) => $q->orderBy('nama_kategori')])
+        $kategoris = Kategori::query()
+            ->select('id', 'nama_kategori')
+            ->with(['children' => fn($q) => $q
+                ->select('id', 'parent_id', 'nama_kategori')
+                ->orderBy('nama_kategori')])
             ->whereNull('parent_id')
             ->orderBy('nama_kategori')
             ->get();

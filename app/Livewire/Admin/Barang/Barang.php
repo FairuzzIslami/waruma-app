@@ -387,7 +387,24 @@ class Barang extends Component
 
     private function getBarangQuery()
     {
-        $query = BarangModel::with(['kategori', 'satuan']);
+        $query = BarangModel::query()
+            ->select([
+                'id',
+                'nama_barang',
+                'kode_barang',
+                'foto',
+                'kategori_id',
+                'satuan_id',
+                'harga_beli',
+                'harga_jual',
+                'stok',
+                'min_stok',
+                'tanggal_kadaluarsa',
+            ])
+            ->with([
+                'kategori:id,nama_kategori',
+                'satuan:id,nama_satuan',
+            ]);
 
         if ($this->search) {
             $query->whereAny(['nama_barang', 'kode_barang'], 'like', '%' . $this->search . '%');
@@ -422,12 +439,20 @@ class Barang extends Component
             $this->dispatch('notif-warning', message: "{$jumlahKadaluarsa} barang kadaluarsa otomatis di-nol-kan & dicatat ke beban operasional!");
         }
 
-        $statTotal   = BarangModel::count();
-        $statAman    = BarangModel::whereColumn('stok', '>', 'min_stok')->count();
-        $statRestock = BarangModel::whereColumn('stok', '<=', 'min_stok')->count();
-        $statHpp     = BarangModel::get()->sum(fn($barang) => $barang->harga_beli * $barang->stok);
+        $stats = BarangModel::query()
+            ->selectRaw('
+                COUNT(*) as total,
+                COALESCE(SUM(CASE WHEN stok > min_stok THEN 1 ELSE 0 END), 0) as aman,
+                COALESCE(SUM(CASE WHEN stok <= min_stok THEN 1 ELSE 0 END), 0) as restock,
+                COALESCE(SUM(harga_beli * stok), 0) as hpp
+            ')
+            ->first();
 
-        $kategoris = Kategori::with(['children' => fn($q) => $q->orderBy('nama_kategori')])
+        $kategoris = Kategori::query()
+            ->select('id', 'nama_kategori')
+            ->with(['children' => fn($q) => $q
+                ->select('id', 'parent_id', 'nama_kategori')
+                ->orderBy('nama_kategori')])
             ->whereNull('parent_id')
             ->orderBy('nama_kategori')
             ->get();
@@ -440,11 +465,11 @@ class Barang extends Component
             'barangList'           => $this->getBarangQuery()->latest()->paginate(10),
             'kategoris'            => $kategoris,
             'activeParentKategori' => $activeParentKategori,
-            'satuans'              => Satuan::all(),
-            'statTotal'            => $statTotal,
-            'statAman'             => $statAman,
-            'statRestock'          => $statRestock,
-            'statHpp'              => $statHpp,
+            'satuans'              => Satuan::query()->select('id', 'nama_satuan')->get(),
+            'statTotal'            => (int) $stats->total,
+            'statAman'             => (int) $stats->aman,
+            'statRestock'          => (int) $stats->restock,
+            'statHpp'              => (int) $stats->hpp,
         ]);
     }
 }

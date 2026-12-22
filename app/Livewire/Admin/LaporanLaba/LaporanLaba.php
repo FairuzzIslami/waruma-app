@@ -219,11 +219,11 @@ class LaporanLaba extends Component
         $start = Carbon::parse($this->startDate)->startOfDay();
         $end   = Carbon::parse($this->endDate)->endOfDay();
 
-        $omzet = Transaksi::when(!$isAllTime, fn($q) => $q->whereBetween('tanggal_transaksi', [$start, $end]))
-            ->sum('total_harga') ?? 0;
-
-        $totalStruk = Transaksi::when(!$isAllTime, fn($q) => $q->whereBetween('tanggal_transaksi', [$start, $end]))
-            ->count();
+        $trxSummary = Transaksi::when(!$isAllTime, fn($q) => $q->whereBetween('tanggal_transaksi', [$start, $end]))
+            ->selectRaw('COUNT(*) as total_struk, COALESCE(SUM(total_harga), 0) as omzet')
+            ->first();
+        $omzet = $trxSummary->omzet;
+        $totalStruk = $trxSummary->total_struk;
 
         $hpp = DetailTransaksi::whereHas('transaksi', function ($q) use ($isAllTime, $start, $end) {
             $q->when(!$isAllTime, fn($sub) => $sub->whereBetween('tanggal_transaksi', [$start, $end]));
@@ -299,7 +299,13 @@ class LaporanLaba extends Component
 
         $this->dispatch('update-category-chart', chartData: $chartData);
 
-        $transaksiList = Transaksi::with(['detailTransaksi.barang'])
+        $transaksiList = Transaksi::query()
+            ->select('id', 'kode_transaksi', 'tanggal_transaksi', 'total_harga')
+            ->withSum('detailTransaksi as total_hpp', DB::raw('harga_beli * jumlah'))
+            ->with([
+                'detailTransaksi:id,transaksi_id,barang_id,jumlah',
+                'detailTransaksi.barang:id,nama_barang',
+            ])
             ->when($this->searchStruk, function ($q) {
                 $q->where(function ($sub) {
                     $sub->where('kode_transaksi', 'like', '%' . $this->searchStruk . '%')
@@ -312,11 +318,12 @@ class LaporanLaba extends Component
                 $q->whereBetween('tanggal_transaksi', [$start, $end]);
             })
             ->orderBy('tanggal_transaksi', 'desc')
-            ->paginate(5);
+            ->paginate(5, ['id', 'kode_transaksi', 'tanggal_transaksi', 'total_harga']);
 
         $operasionalList = Operasional::when(!$isAllTime, function ($q) use ($start, $end) {
                 $q->whereBetween('tanggal_operasional', [$start, $end]);
             })
+            ->select('id', 'keperluan', 'nominal', 'tanggal_operasional', 'catatan')
             ->orderBy('tanggal_operasional', 'desc')
             ->orderBy('id', 'desc')
             ->paginate(5, ['*'], 'opsPage');

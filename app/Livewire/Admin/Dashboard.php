@@ -10,6 +10,8 @@ use Livewire\Component;
 use Livewire\WithPagination;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
 
@@ -93,8 +95,10 @@ class Dashboard extends Component
 
     public function render()
     {
-        $todayStart = Carbon::now()->startOfDay();
-        $todayEnd   = Carbon::now()->endOfDay();$todayDate  = Carbon::now()->format('Y-m-d');
+        $today = Carbon::now();
+        $todayStart = $today->copy()->startOfDay();
+        $todayEnd   = $today->copy()->endOfDay();
+        $todayDate  = $today->format('Y-m-d');
 
         // 1. QUERY GABUNGAN FINANSIAL
         $trxSummary = DB::table('transaksi')
@@ -132,18 +136,26 @@ class Dashboard extends Component
         $totalProduk   = Barang::count();$totalKategori = Kategori::count();
 
         $barangKritis = Barang::with(['kategori:id,nama_kategori', 'satuan:id,nama_satuan'])
-            ->select('id', 'nama_barang', 'kategori_id', 'satuan_id', 'stok', 'min_stok', 'foto')
             ->where('stok', '>', 0)
             ->whereColumn('stok', '<=', 'min_stok')
             ->orderBy('stok', 'asc')
-            ->paginate(3, ['*'], 'kritisPage');
+            ->paginate(3, ['id', 'nama_barang', 'kategori_id', 'satuan_id', 'stok', 'min_stok', 'foto'], 'kritisPage');
 
         // 3. TRANSAKSI HARI INI
-        $transaksiHariIni = Transaksi::with(['detailTransaksi:id,transaksi_id,barang_id,jumlah', 'detailTransaksi.barang:id,nama_barang'])
-            ->select('id', 'kode_transaksi', 'tanggal_transaksi', 'total_harga')
+        $transaksiPage = Paginator::resolveCurrentPage('page');
+        $transaksiItems = Transaksi::with(['detailTransaksi:id,transaksi_id,barang_id,jumlah', 'detailTransaksi.barang:id,nama_barang'])
             ->whereBetween('tanggal_transaksi', [$todayStart,$todayEnd])
             ->orderBy('tanggal_transaksi', 'desc')
-            ->paginate(3);
+            ->forPage($transaksiPage, 3)
+            ->get(['id', 'kode_transaksi', 'tanggal_transaksi', 'total_harga']);
+
+        $transaksiHariIni = new LengthAwarePaginator(
+            $transaksiItems,
+            (int) $totalStruk,
+            3,
+            $transaksiPage,
+            ['path' => Paginator::resolveCurrentPath(), 'pageName' => 'page']
+        );
 
         // 4. PRODUK TERLARIS HARI INI (TOP 3)
         $produkTerlaris = DB::table('detail_transaksi')
