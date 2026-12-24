@@ -9,83 +9,73 @@
 
         <div class="neo-box bg-white max-w-sm w-full p-5 text-center space-y-4 animate-pop my-auto">
 
-            <div class="w-14 h-14 bg-hijau-muda border-3 border-hitam rounded-full flex items-center justify-center mx-auto shadow-[3px_3px_0px_#1a1a1a]">
+            <div class="no-print w-14 h-14 bg-hijau-muda border-3 border-hitam rounded-full flex items-center justify-center mx-auto shadow-[3px_3px_0px_#1a1a1a]">
                 <span class="text-hijau text-2xl font-black">✓</span>
             </div>
 
-            <div>
+            <div class="no-print">
                 <span class="inline-block px-2.5 py-0.5 bg-kuning-muda border border-hitam rounded-full text-[10px] font-bold uppercase tracking-wider text-cokelat mb-1">
                     Pembayaran Selesai
                 </span>
                 <h3 class="font-extrabold text-lg text-hitam">Transaksi Berhasil!</h3>
             </div>
 
-            <!-- TEMPLATE NOTA PRINTER THERMAL -->
-            <div id="areaStrukPrint" class="bg-white border-2 border-dashed border-gray-300 rounded-lg p-4 text-left font-mono text-[11px] leading-relaxed text-black shadow-inner">
-
-                <div class="text-center space-y-0.5 pb-2 border-b border-dashed border-gray-400">
-                    <h4 class="font-bold text-sm text-black uppercase tracking-wider">WARUMA STORE</h4>
-                    <p class="text-[10px]">Jl. Kencur No. 19, Batam</p>
-                    <p class="text-[10px]">Telp/WA: 0856 736 2982</p>
-                </div>
+            <div id="areaStrukPrint" class="receipt bg-white border border-amber-400 rounded-lg p-4 text-left font-mono text-[11px] leading-relaxed text-gray-900">
+                <header class="receipt-header">
+                    <h4 class="receipt-store-name">WARUMA STORE</h4>
+                    <p>Jl. Kencur No. 19, Batam</p>
+                    <p>Telp/WA: 0856 736 2982</p>
+                </header>
 
                 @if($transaksiSelesai)
-                <div class="py-2 border-b border-dashed border-gray-400 space-y-0.5 text-[10px]">
-                    <div class="flex justify-between">
-                        <span>Tanggal:</span>
+                <div class="receipt-section receipt-meta">
+                    <div class="receipt-row">
+                        <span>No. Nota</span>
+                        <span>{{ $transaksiSelesai->kode_transaksi }}</span>
+                    </div>
+                    <div class="receipt-row">
+                        <span>Tanggal/Jam</span>
                         <span>{{ \Carbon\Carbon::parse($transaksiSelesai->tanggal_transaksi)->format('Y-m-d H:i') }}</span>
                     </div>
-                    <div class="flex justify-between">
-                        <span>Kasir  :</span>
+                    <div class="receipt-row">
+                        <span>Kasir</span>
                         <span>{{ $transaksiSelesai->user->username ?? 'Admin' }}</span>
-                    </div>
-                    <div class="flex justify-between">
-                        <span>Plg.   :</span>
-                        <span>Umum</span>
-                    </div>
-                    <div class="flex justify-between">
-                        <span>No.Trx :</span>
-                        <span>{{ $transaksiSelesai->kode_transaksi }}</span>
                     </div>
                 </div>
 
-                <div class="py-2 space-y-1.5 border-b border-dashed border-gray-400">
+                <div class="receipt-section receipt-items">
                     @foreach($transaksiSelesai->detailTransaksi as $detail)
-                    <div class="space-y-0.5">
-                        <div class="font-bold">{{ $detail->barang->nama_barang ?? 'Barang' }}</div>
-                        <div class="flex justify-between text-[10px]">
-                            <span>{{ number_format($detail->harga_satuan, 0, ',', '.') }} x {{ $detail->jumlah }}</span>
-                            <span>{{ number_format($detail->subtotal, 0, ',', '.') }}</span>
+                    <div class="receipt-item">
+                        <div class="receipt-item-name">{{ $detail->barang->nama_barang ?? 'Barang' }}</div>
+                        <div class="receipt-row receipt-item-pricing">
+                            <span>{{ $detail->jumlah }} x Rp {{ number_format($detail->harga_satuan, 0, ',', '.') }}</span>
+                            <span>Rp {{ number_format($detail->subtotal, 0, ',', '.') }}</span>
                         </div>
                     </div>
                     @endforeach
                 </div>
 
-                <div class="py-2 space-y-0.5 text-[11px]">
-                    <div class="flex justify-between">
-                        <span>Sub Total</span>
+                <div class="receipt-section receipt-summary">
+                    <div class="receipt-row receipt-total">
+                        <span>Total</span>
                         <span>Rp {{ number_format($transaksiSelesai->total_harga, 0, ',', '.') }}</span>
                     </div>
-                    <div class="flex justify-between font-bold text-black border-t border-dashed border-gray-300 pt-1 mt-1">
-                        <span>Total Tagihan</span>
-                        <span>Rp {{ number_format($transaksiSelesai->total_harga, 0, ',', '.') }}</span>
+                    <div class="receipt-row">
+                        <span>Metode Bayar</span>
+                        <span>Tunai</span>
                     </div>
-                    <div class="flex justify-between">
-                        <span>Dibayar (Tunai)</span>
+                    <div class="receipt-row">
+                        <span>Tunai</span>
                         <span>Rp {{ number_format($transaksiSelesai->bayar, 0, ',', '.') }}</span>
                     </div>
-                    <div class="flex justify-between font-bold text-black">
-                        <span>Kembali</span>
+                    <div class="receipt-row">
+                        <span>Kembalian</span>
                         <span>Rp {{ number_format($transaksiSelesai->kembali, 0, ',', '.') }}</span>
                     </div>
                 </div>
                 @endif
 
-                <div class="pt-2 border-t border-dashed border-gray-400 text-center text-[9.5px] space-y-0.5 text-gray-700">
-                    <p>Terima kasih telah berbelanja!</p>
-                    <p>Kepuasan Anda adalah kebanggaan kami.</p>
-                </div>
-
+                <footer class="receipt-footer">Terima kasih sudah berbelanja</footer>
             </div>
 
             <div class="flex flex-col gap-2 pt-1 no-print">

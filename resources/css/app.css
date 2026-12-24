@@ -898,6 +898,131 @@ body.wr-unified > nav {
     border-color: var(--wr-line) !important;
 }
 
+.receipt {
+    color: #1a1a1a;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.7rem;
+}
+
+.receipt-header {
+    padding-bottom: 0.625rem;
+    text-align: center;
+    border-bottom: 1px dashed #9ca3af;
+}
+
+.receipt-header p {
+    margin: 0.125rem 0;
+}
+
+.receipt-store-name {
+    margin: 0 0 0.2rem;
+    color: #1a1a1a;
+    font-size: 0.95rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+}
+
+.receipt-section {
+    padding: 0.55rem 0;
+    border-bottom: 1px dashed #9ca3af;
+}
+
+.receipt-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.receipt-row > :last-child {
+    text-align: right;
+}
+
+.receipt-meta {
+    font-size: 0.65rem;
+}
+
+.receipt-item + .receipt-item {
+    margin-top: 0.5rem;
+}
+
+.receipt-item-name {
+    font-weight: 700;
+}
+
+.receipt-item-pricing {
+    font-size: 0.65rem;
+}
+
+.receipt-summary {
+    border-bottom: 0;
+}
+
+.receipt-total {
+    margin: 0.25rem 0;
+    padding: 0.3rem 0.35rem;
+    border: 1px solid #f5b800;
+    background: #fff7d1;
+    font-weight: 800;
+}
+
+.receipt-footer {
+    padding-top: 0.55rem;
+    border-top: 1px dashed #9ca3af;
+    text-align: center;
+    font-size: 0.65rem;
+}
+
+@page {
+    margin: 8mm;
+    size: auto;
+}
+
+@media print {
+    body * {
+        display: none !important;
+    }
+
+    body .no-print {
+        display: none !important;
+    }
+
+    body *:has(#areaStrukPrint) {
+        display: contents !important;
+    }
+
+    #areaStrukPrint,
+    #areaStrukPrint * {
+        display: block !important;
+    }
+
+    #areaStrukPrint .receipt-row {
+        display: flex !important;
+    }
+
+    #areaStrukPrint {
+        position: static !important;
+        width: 80mm !important;
+        max-width: 80mm !important;
+        height: auto !important;
+        margin: 0 auto !important;
+        padding: 4mm !important;
+        box-sizing: border-box !important;
+        box-shadow: none !important;
+        border: 0 !important;
+        border-radius: 0 !important;
+        color: #111 !important;
+        background: #fff !important;
+        page-break-inside: avoid;
+        break-inside: avoid;
+    }
+
+    #areaStrukPrint .receipt-total {
+        color: #111 !important;
+        background: #fff7d1 !important;
+        border-color: #b38600 !important;
+    }
+}
+
 .wr-unified .card {
     background: #fff;
     box-shadow: var(--wr-shadow-sm);
